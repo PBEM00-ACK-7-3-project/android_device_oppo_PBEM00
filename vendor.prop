@@ -145,8 +145,9 @@ vendor.gatekeeper.disable_spu=true
 debug.egl.hw=0
 debug.sf.hw=0
 persist.demo.hdmirotationlock=false
-ro.hardware.egl=adreno
-ro.hardware.vulkan=adreno
+ro.hardware.egl=mesa
+ro.hardware.vulkan=freedreno
+ro.hardware.hwcomposer=drm
 ro.opengles.version=196610
 
 # IMS
