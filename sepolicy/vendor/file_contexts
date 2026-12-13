@@ -1,3 +1,7 @@
 # Partition Mountpoints
 /bt_firmware(/.*)?                                      u:object_r:bt_firmware_file:s0
 /firmware(/.*)?                                         u:object_r:vendor_firmware_file:s0
+
+# Device-owned native kernel HCI service and per-index rfkill control.
+/vendor/bin/hw/android\.hardware\.bluetooth-service\.kernel    u:object_r:hal_bluetooth_default_exec:s0
+/dev/rfkill    u:object_r:pbem00_rfkill_device:s0

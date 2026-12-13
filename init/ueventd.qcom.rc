@@ -62,6 +62,8 @@ firmware_directories /vendor/firmware_mnt/image/
 /dev/smd11                0660   radio      radio
 
 # permsissions for BT/FM
+# Native HCI HAL controls only the rfkill index parented by hci0.
+/dev/rfkill               0660   bluetooth  bluetooth
 /dev/smd2                 0660   bluetooth  bluetooth
 /dev/smd3                 0660   bluetooth  bluetooth
 /dev/btpower              0660   bluetooth  system

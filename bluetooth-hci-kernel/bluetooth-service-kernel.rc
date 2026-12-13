@@ -1,0 +1,6 @@
+service vendor.bluetooth-kernel /vendor/bin/hw/android.hardware.bluetooth-service.kernel
+    class hal
+    interface aidl android.hardware.bluetooth.IBluetoothHci/default
+    user bluetooth
+    group bluetooth
+    capabilities NET_ADMIN
