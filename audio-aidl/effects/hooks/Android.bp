@@ -1,0 +1,15 @@
+cc_library_shared {
+    name: "libpbem00audioeffecthooks",
+    vendor: true,
+    // Genuine frozen graph matching the validated GSI contract; no latest/V4 alias.
+    shared_libs: [
+        "android.media.audio.common.types-V4-ndk",
+        "android.hardware.audio.effect-V3-ndk",
+        "libbinder_ndk",
+        "libaudioaidlcommon",
+    ],
+    srcs: ["StreamEffectRegistry.cpp", "PcmTimeline.cpp", "AidlEffectAttachment.cpp"],
+    export_include_dirs: ["."],
+    header_libs: ["libaudioaidl_headers"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

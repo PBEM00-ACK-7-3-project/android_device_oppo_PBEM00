@@ -1,0 +1,8 @@
+<!-- Genuine frozen AIDL effect V3; install only with validated production effects. -->
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>android.hardware.audio.effect</name>
+        <version>3</version>
+        <fqname>IFactory/default</fqname>
+    </hal>
+</manifest>

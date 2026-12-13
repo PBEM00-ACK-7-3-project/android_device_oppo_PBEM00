@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["PBEM00_audio_aidl_license"],
+}
+
+// Match the genuine GSI-compatible frozen graph. Never inherit "latest" here.
+cc_defaults {
+    name: "pbem00_audio_effect_gsi335_defaults",
+    shared_libs: [
+        // Genuine effect3 backend and value classes are the installed GSI DSOs.
+        // The root's libpbem00audioaidl provides core3 only; effects do not need it.
+        "android.hardware.audio.effect-V3-ndk",
+        "android.hardware.audio.common-V4-ndk",
+        "android.media.audio.common.types-V4-ndk",
+        "android.media.audio.eraser.types-V1-ndk",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+    ],
+}
+
+cc_library_shared {
+    name: "libpbem00effectsfactory",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["EffectsFactory.cpp", "EffectConfig.cpp", "EffectsRegistration.cpp"],
+    local_include_dirs: ["include"],
+    export_include_dirs: ["."],
+    defaults: ["pbem00_audio_effect_gsi335_defaults"],
+    header_libs: ["libaudioaidl_headers", "libaudio_system_headers"],
+    shared_libs: [
+        "libaudio_aidl_conversion_common_ndk", "libpbem00effectcommon",
+        "libaudioutils", "libbase", "libbinder_ndk", "libcutils",
+        "libdl", "libfmq", "liblog", "libmedia_helper", "libtinyxml2", "libutils",
+    ],
+    cflags: ["-DBACKEND_NDK", "-Wall", "-Wextra", "-Werror"],
+}
+
+// The existing combined AIDL service registers IFactory/default in its one Binder
+// process. This installs a declaration only: no separate effects init service.
+prebuilt_etc {
+    name: "pbem00-audio-effects-factory-v3-fragment",
+    vendor: true,
+    src: "effect_factory.xml",
+    filename: "audio_effect_factory_pbem00.xml",
+    sub_dir: "vintf/manifest",
+}
+
+prebuilt_etc {
+    name: "pbem00-audio-effects-standard-config",
+    vendor: true,
+    src: "audio_effects_config_standard.xml",
+    filename: "audio_effects_config.xml",
+}

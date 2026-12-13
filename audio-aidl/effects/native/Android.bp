@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["PBEM00_audio_aidl_license"],
+}
+cc_library_shared {
+    name: "libeffectnativepbem00",
+    // Real AIDL3 surface; only the independently audited Android16 algorithm
+    // is admitted by the manifest. No HIDL library dependency or service call.
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["NativeBackend.cpp", "NativeLibraryHash.cpp", "NativeManifest.cpp", "NativeEffect.cpp",
+           "ModernPreprocessing.cpp", "ModernAecReference.cpp"],
+    export_include_dirs: ["."],
+    header_libs: ["libaudio_system_headers", "libaudioutils_headers", "libhardware_headers"],
+    shared_libs: [
+        "android.hardware.audio.effect-V3-ndk",
+        "android.hardware.audio.common-V4-ndk",
+        "android.media.audio.common.types-V4-ndk",
+        "android.hardware.common-V2-ndk", "android.hardware.common.fmq-V1-ndk",
+        "libaudio_aidl_conversion_common_ndk", "libbase", "libbinder_ndk",
+        "libcutils", "libdl", "libfmq", "liblog", "libutils",
+        "libpbem00audioeffecthooks",
+    ],
+    cflags: ["-DBACKEND_NDK", "-Wall", "-Wextra", "-Werror"],
+    cpp_std: "c++20",
+}

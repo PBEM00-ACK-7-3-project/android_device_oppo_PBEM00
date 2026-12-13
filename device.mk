@@ -23,15 +23,11 @@ PRODUCT_PACKAGES += \
 
 # Audio
 PRODUCT_PACKAGES += \
-    android.hardware.audio@6.0-impl \
-    android.hardware.audio.effect@6.0-impl \
-    android.hardware.audio.service \
-    android.hardware.bluetooth.audio-impl \
+    android.hardware.audio.service-aidl.pbem00 \
+    audio_routing_map_pbem00.xml \
     android.hardware.soundtrigger@2.3-impl
 
 PRODUCT_PACKAGES += \
-    audio.bluetooth.default \
-    audio.primary.sdm710 \
     audio.r_submix.default \
     audio.usb.default
 
@@ -55,23 +51,26 @@ PRODUCT_PACKAGES += \
 
 # Audio configs
 PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/audio/,$(TARGET_COPY_OUT_VENDOR)/etc)
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/audio/,$(TARGET_COPY_OUT_VENDOR)/etc/audio)
 
 PRODUCT_COPY_FILES += \
-    frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
-    frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
+    $(LOCAL_PATH)/audio-aidl/config-volume/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
+    $(LOCAL_PATH)/audio-aidl/config-volume/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/a2dp_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
+# WCN3990 legacy codec offload: device provider advertises only implemented codecs.
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.vendor.audio.a2dp_codec_extensibility=false \
+    persist.vendor.audio.leaudio_sw_offload=false \
+    bluetooth.hfp.software_datapath.enabled=false
+
 # Bluetooth
 PRODUCT_PACKAGES += \
-    android.hardware.bluetooth@1.0.vendor \
-    vendor.qti.hardware.bluetooth_audio@2.0.vendor \
-    vendor.qti.hardware.btconfigstore@1.0.vendor \
-    vendor.qti.hardware.btconfigstore@2.0.vendor
+    android.hardware.bluetooth-service.kernel
 
 # Camera
 PRODUCT_PACKAGES += \
@@ -80,15 +79,13 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     libcamera2ndk_vendor \
-    libdng_sdk.vendor \
     libgui_vendor \
     libstdc++.vendor \
     vendor.qti.hardware.camera.device@1.0.vendor \
     vendor.qti.hardware.camera.postproc@1.0.vendor
 
 # Display
-# U1: CLO 显示栈已剥离, 显示栈由 blob 树预编译件提供(drm_hwcomposer/minigbm/mesa)
-#     见 proprietary_vendor_oppo_PBEM00 README_U1_DISPLAY.md
+# The vendor repository supplies the prebuilt display stack.
 
 
 PRODUCT_PACKAGES += \
@@ -153,11 +150,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0.vendor
 
-# Light
-PRODUCT_PACKAGES += \
-    lights.sdm710 \
-    android.hardware.light@2.0-impl \
-    android.hardware.light@2.0-service
+# AIDL light service for the panel backlight.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/../../../vendor/PBEM00/lights/android.hardware.light-service.pbem00:$(TARGET_COPY_OUT_VENDOR)/bin/hw/android.hardware.light-service.pbem00 \
+    $(LOCAL_PATH)/../../../vendor/PBEM00/lights/android.hardware.light-service.pbem00.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.light-service.pbem00.rc
 
 # Lineage Health
 PRODUCT_PACKAGES += \
@@ -374,9 +370,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_BOOT_JARS += \
     telephony-ext
 
-# Thermal
-PRODUCT_PACKAGES += \
-    android.hardware.thermal@2.0-service.qti
+# Thermal (hardware/qcom-caf/thermal absent in LOS24; HAL retired)
 
 # Trust
 PRODUCT_PACKAGES += \

@@ -1,0 +1,8 @@
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>android.hardware.audio.core</name>
+        <version>3</version>
+        <fqname>IConfig/default</fqname>
+        <fqname>IModule/default</fqname>
+    </hal>
+</manifest>

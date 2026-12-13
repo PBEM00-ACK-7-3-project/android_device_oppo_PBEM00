@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='utf-8'?>
+<audioRoutingMap card="0">
+    <!-- Control names are the registered mainline DAPM names, not CLO aliases.
+         Local BE fixup is 48 kHz/S16_LE; Q6ASM/ADM retain the existing FE rates.
+         off is explicit for connectivity; gains are retained as calibration. -->
+    <device name="speaker" pcm="0" dir="out" rates="8000 11025 16000 32000 44100 48000" channels="1 2">
+        <ctrl name="Speaker Switch" value="1" off="0" />
+        <ctrl name="TERT_MI2S_RX Audio Mixer MultiMedia1" value="1" off="0" />
+    </device>
+    <device name="speaker-offload" pcm="3" dir="out" rates="8000 11025 16000 32000 44100 48000" channels="1 2">
+        <ctrl name="Speaker Switch" value="1" off="0" />
+        <ctrl name="TERT_MI2S_RX Audio Mixer MultiMedia4" value="1" off="0" />
+    </device>
+    <device name="headphone" pcm="0" dir="out" rates="8000 11025 16000 32000 44100 48000" channels="1 2">
+        <ctrl name="Headphone Jack Switch" value="1" off="0" />
+        <ctrl name="SEC_MI2S_RX Audio Mixer MultiMedia1" value="1" off="0" />
+    </device>
+    <!-- LPI_RX0/AFE137 -> Digital RX1 -> both RDACs -> Analog EAR PA.
+         EAR_S is an enum (ZERO/Switch), not a Boolean EAR_S Switch.
+         No EAR PA Gain control exists in this kernel. The gain below is 0 dB. -->
+    <device name="earpiece" pcm="0" dir="out" rates="48000" channels="2">
+        <ctrl name="Analog HPHL" value="ZERO" />
+        <ctrl name="Analog HPHR" value="ZERO" />
+        <ctrl name="Digital RX1 MIX1 INP1" value="RX1" off="ZERO" />
+        <ctrl name="Digital RX1 MIX1 INP2" value="ZERO" />
+        <ctrl name="Digital RX1 MIX1 INP3" value="ZERO" />
+        <ctrl name="Digital RX1 MIX2 INP1" value="ZERO" />
+        <ctrl name="Digital RX1 Digital Volume" value="84" />
+        <ctrl name="Digital RX1 Mute Switch" value="0" off="1" />
+        <ctrl name="Analog RDAC2 MUX" value="RX1" />
+        <ctrl name="Analog EAR_S" value="Switch" off="ZERO" />
+        <ctrl name="Earpiece Switch" value="1" off="0" />
+        <ctrl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia1" value="1" off="0" />
+    </device>
+    <device name="builtin-mic" pcm="1" dir="in" rates="8000 11025 16000 32000 44100 48000" channels="1">
+        <ctrl name="Digital DEC3 MUX" value="ZERO" />
+        <ctrl name="Digital DEC4 MUX" value="ZERO" />
+        <ctrl name="Digital DEC5 MUX" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP1" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP2" value="ZERO" />
+        <ctrl name="Int Mic Switch" value="0" />
+        <ctrl name="Secondary Mic Switch" value="0" />
+        <ctrl name="Digital DEC1 MUX" value="DMIC4" off="ZERO" />
+        <ctrl name="Digital DEC2 MUX" value="ZERO" />
+        <ctrl name="Digital TX1 Digital Volume" value="99" />
+        <ctrl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" off="0" />
+    </device>
+    <device name="headset-mic" pcm="1" dir="in" rates="8000 11025 16000 32000 44100 48000" channels="1">
+        <ctrl name="Analog ADC2 Volume" value="6" />
+        <ctrl name="Digital DEC3 MUX" value="ZERO" />
+        <ctrl name="Digital DEC4 MUX" value="ZERO" />
+        <ctrl name="Digital DEC5 MUX" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP1" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP2" value="ZERO" />
+        <ctrl name="Int Mic Switch" value="0" />
+        <ctrl name="Secondary Mic Switch" value="0" />
+        <ctrl name="Headset Mic Switch" value="1" off="0" />
+        <ctrl name="Analog ADC2 MUX" value="INP2" off="ZERO" />
+        <ctrl name="Digital DEC1 MUX" value="ADC2" off="ZERO" />
+        <ctrl name="Digital DEC2 MUX" value="ZERO" />
+        <ctrl name="Digital TX1 Digital Volume" value="84" />
+        <ctrl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" off="0" />
+    </device>
+    <device name="bt-a2dp-offload" pcm="2" dir="out" rates="44100 48000" channels="2">
+        <ctrl name="SLIMBUS_7_RX Audio Mixer MultiMedia3" value="1" off="0" />
+    </device>
+    <device name="bt-sco-rx" pcm="0" dir="out" rates="8000 16000" channels="1">
+        <ctrl name="SLIMBUS_7_RX Audio Mixer MultiMedia1" value="1" off="0" />
+    </device>
+    <device name="bt-sco-tx" pcm="1" dir="in" rates="8000 16000" channels="1">
+        <ctrl name="MultiMedia2 Mixer SLIMBUS_7_TX" value="1" off="0" />
+    </device>
+    <device name="builtin-mic-stereo" pcm="1" dir="in" rates="8000 11025 16000 32000 44100 48000" channels="2">
+        <ctrl name="Digital DEC3 MUX" value="ZERO" />
+        <ctrl name="Digital DEC4 MUX" value="ZERO" />
+        <ctrl name="Digital DEC5 MUX" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP1" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP2" value="ZERO" />
+        <ctrl name="Int Mic Switch" value="0" />
+        <ctrl name="Secondary Mic Switch" value="0" />
+        <ctrl name="Digital DEC1 MUX" value="DMIC2" off="ZERO" />
+        <ctrl name="Digital DEC2 MUX" value="DMIC4" off="ZERO" />
+        <ctrl name="Digital TX1 Digital Volume" value="99" />
+        <ctrl name="Digital TX2 Digital Volume" value="99" />
+        <ctrl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" off="0" />
+    </device>
+    <!-- Reuse the already wired stereo DMIC2 channel for the back role;
+         this is not a claim about an additional physical microphone. -->
+    <device name="back-mic" pcm="1" dir="in" rates="8000 11025 16000 32000 44100 48000" channels="1">
+        <ctrl name="Digital DEC3 MUX" value="ZERO" />
+        <ctrl name="Digital DEC4 MUX" value="ZERO" />
+        <ctrl name="Digital DEC5 MUX" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP1" value="ZERO" />
+        <ctrl name="Digital I2S TX2 INP2" value="ZERO" />
+        <ctrl name="Int Mic Switch" value="0" />
+        <ctrl name="Secondary Mic Switch" value="0" />
+        <ctrl name="Digital DEC1 MUX" value="DMIC2" off="ZERO" />
+        <ctrl name="Digital DEC2 MUX" value="ZERO" />
+        <ctrl name="Digital TX1 Digital Volume" value="99" />
+        <ctrl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" off="0" />
+    </device>
+</audioRoutingMap>

@@ -1,0 +1,160 @@
+//
+// PBEM00 AIDL audio HAL service (fork of hardware/interfaces/audio/aidl/default,
+// backend: StreamPrimary over tinyalsa; BT provider factory registered in-process
+// through device-owned frozen-V5 session/provider compatibility copies).
+// This file is source inventory only for the independent NDK recipe; no graph
+// evaluation or image build is required by that recipe.
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["PBEM00_audio_aidl_license"],
+}
+
+license {
+    name: "PBEM00_audio_aidl_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["NOTICE"],
+}
+
+cc_defaults {
+    name: "aidlaudioservice_pbem00_defaults",
+    vendor: true,
+    shared_libs: [
+        "libalsautilsv2",
+        "libaudio_aidl_conversion_common_ndk",
+        "libaudioaidlcommon",
+        "libaudioutils",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libfmq",
+        "libnbaio_mono",
+        "liblog",
+        "libmedia_helper",
+        "libstagefright_foundation",
+        "libtinyalsav2",
+        "libutils",
+        "libxml2",
+        "android.hardware.audio.core-V3-ndk",
+        "android.hardware.audio.common-V4-ndk",
+        "android.hardware.audio.effect-V3-ndk",
+        "android.hardware.audio.core.sounddose-V3-ndk",
+        "android.media.audio.common.types-V4-ndk",
+        "android.media.audio.eraser.types-V1-ndk",
+        "android.hardware.bluetooth.audio-V5-ndk",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+    ],
+    header_libs: [
+        "libaudio_system_headers",
+        "libaudioaidl_headers",
+        "libxsdc-utils",
+    ],
+    cflags: [
+        "-DBACKEND_NDK",
+        "-DPBEM00_BT_OFFLOAD",
+        "-DPBEM00_AUDIO_CORE_VERSION=3",
+    ],
+}
+
+cc_library {
+    name: "libaudioservicepbem00impl",
+    defaults: [
+        "aidlaudioservice_pbem00_defaults",
+    ],
+    export_include_dirs: ["include"],
+    local_include_dirs: ["compat/audio-common", "compat/bluetooth"],
+    srcs: [
+        "Bluetooth.cpp",
+        "Config.cpp",
+        "Configuration.cpp",
+        "Module.cpp",
+        "ModulePrimary.cpp",
+        "SoundDose.cpp",
+        "Stream.cpp",
+        "Telephony.cpp",
+        "alsa/Mixer.cpp",
+        "alsa/ModuleAlsa.cpp",
+        "alsa/StreamAlsa.cpp",
+        "alsa/StreamAlsaBase.cpp",
+        "alsa/StreamAlsaMonoPipe.cpp",
+        "alsa/UtilsAlsa.cpp",
+        "primary/PrimaryMixer.cpp",
+        "primary/StreamPrimary.cpp",
+        "stub/ApeHeader.cpp",
+        "stub/DriverStubImpl.cpp",
+        "stub/ModuleStub.cpp",
+        "stub/MpegAudioHeader.cpp",
+        "stub/StreamMmapStub.cpp",
+        "stub/StreamOffloadStub.cpp",
+        "stub/StreamStub.cpp",
+        "RoutingMap.cpp",
+        "BtOffloadController.cpp",
+        "compat/bluetooth/BluetoothAudioSession.cpp",
+        "compat/bluetooth/BluetoothAudioProvider.cpp",
+    ],
+    shared_libs: [
+
+        "libaudio_aidl_conversion_common_ndk",
+        "libaudioutils",
+        "libpbem00audioeffecthooks",
+        "liblog",
+        "libmedia_helper",
+        "libmediautils_vendor",
+        "libstagefright_foundation",
+        "libtinyxml2",
+        "libtinycompress",
+    ],
+    export_shared_lib_headers: [
+        "libaudio_aidl_conversion_common_ndk",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wthread-safety",
+        "-Wno-missing-designated-field-initializers",
+        "-Wno-missing-field-initializers",
+        "-Wno-deprecated-anon-enum-enum-conversion",
+        "-Wno-deprecated-enum-float-conversion",
+        "-Wno-deprecated-declarations",
+        "-Wno-deprecated-copy-with-user-provided-copy",
+        "-Wno-nontrivial-memcall",
+        "-DBACKEND_NDK",
+        "-DPBEM00_BT_OFFLOAD",
+        "-DPBEM00_AUDIO_CORE_VERSION=3",
+    ],
+}
+
+cc_binary {
+    name: "android.hardware.audio.service-aidl.pbem00",
+    defaults: [
+        "aidlaudioservice_pbem00_defaults",
+    ],
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.audio.service-aidl.pbem00.rc"],
+    vintf_fragments: [
+        "audio_core_default.xml",
+        "bluetooth_audio.xml",
+    ],
+    srcs: ["main.cpp"],
+    shared_libs: [
+        "libaudioservicepbem00impl",
+        "libpbem00effectsfactory",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
+
+prebuilt_etc {
+    name: "audio_routing_map_pbem00.xml",
+    vendor: true,
+    src: "audio_routing_map.xml",
+    filename: "audio_routing_map.xml",
+    sub_dir: "audio",
+}
