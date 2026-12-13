@@ -136,4 +136,8 @@ $(WIFI_FIRMWARE_SYMLINKS): $(LOCAL_INSTALLED_MODULE)
 
 ALL_DEFAULT_INSTALLED_MODULES += $(RFS_MDM_ADSP_SYMLINKS) $(RFS_MDM_CDSP_SYMLINKS) $(RFS_MDM_MPSS_SYMLINKS) $(RFS_MDM_SLPI_SYMLINKS) $(RFS_MSM_ADSP_SYMLINKS) $(RFS_MSM_CDSP_SYMLINKS) $(RFS_MSM_MPSS_SYMLINKS) $(RFS_MSM_SLPI_SYMLINKS) $(WIFI_FIRMWARE_SYMLINKS)
 
+# Assemble the compressed kernel and device tree for the native boot image.
+$(PRODUCT_OUT)/kernel: $(LOCAL_PATH)/../PBEM00-kernel/Image.gz $(LOCAL_PATH)/../PBEM00-kernel/dtbs/soc.dtb
+	$(hide) mkdir -p $(dir $@) && cat $^ > $@
+
 endif

@@ -1,7 +1,1 @@
-[
-  {
-    "repository": "android_hardware_qcom_thermal",
-    "target_path": "hardware/qcom-caf/thermal",
-    "branch": "lineage-20.0"
-  }
-]
+[]

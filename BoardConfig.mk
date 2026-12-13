@@ -18,7 +18,7 @@ DEXPREOPT_GENERATE_APEX_IMAGE := true
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_ABI2 := 
+TARGET_CPU_ABI2 :=
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := kryo385
 
@@ -60,36 +60,12 @@ TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 # Kernel
 TARGET_KERNEL_ARCH := arm64
 BOARD_KERNEL_BASE := 0x00000000
-BOARD_BOOTIMG_HEADER_VERSION := 2
+BOARD_BOOTIMG_HEADER_VERSION := 1
 BOARD_KERNEL_PAGESIZE := 4096
-BOARD_KERNEL_CMDLINE := \
-    androidboot.configfs=true \
-    androidboot.console=0 \
-    androidboot.hardware=qcom \
-    androidboot.usbcontroller=a600000.dwc3 \
-    ehci-hcd.park=3 \
-    kpti=off \
-    loop.max_part=7 \
-    lpm_levels.sleep_disabled=1 \
-    msm_rtb.filter=0x237 \
-    printk.devkmsg=on \
-    service_locator.enable=1 \
-    swiotlb=1
-BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
-# TODO: Set SELinux to Permissive mode
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.console=0 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a600000.dwc3 loop.max_part=7 androidboot.selinux=permissive skip_initramfs clk_ignore_unused arm-smmu.disable_bypass=0 firmware_class.path=/vendor/firmware
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
-TARGET_KERNEL_CLANG_COMPILE := true
-BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_RAMDISK_USE_LZ4 := true
-TARGET_KERNEL_CONFIG := \
-    vendor/sdm670-perf_defconfig \
-    vendor/debugfs.config \
-    vendor/oplus/sdm710-common.config \
-    vendor/oplus/$(PRODUCT_DEVICE).config
-TARGET_KERNEL_SOURCE := kernel/oppo/sdm710
+# The prebuilt kernel payload concatenates the compressed image and device tree.
 
 # Lineage Health
 TARGET_HEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS := false
@@ -98,8 +74,6 @@ TARGET_HEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS := false
 BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
-BOARD_DTBOIMG_PARTITION_SIZE := 25165824
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4898947072
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 243914452992
 BOARD_VENDORIMAGE_PARTITION_SIZE := 2415919104
@@ -130,10 +104,8 @@ TARGET_USES_ION := true
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
-# Recovery
+# Recovery (image built by external pipeline; no LOS recovery target)
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/init/fstab.qcom
-BOARD_INCLUDE_RECOVERY_DTBO := true
-TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
@@ -143,8 +115,8 @@ TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)/releasetools
 # Security patch level
 VENDOR_SECURITY_PATCH := 2022-04-05
 
-# Sepolicy
-include device/qcom/sepolicy_vndr-legacy-um/SEPolicy.mk
+# Sepolicy (LOS24: legacy-um platforms dispatch inside sepolicy_vndr)
+include device/qcom/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # Treble
