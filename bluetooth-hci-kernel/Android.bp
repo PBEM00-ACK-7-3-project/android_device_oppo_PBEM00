@@ -7,7 +7,7 @@ cc_binary {
     vendor: true,
     relative_install_path: "hw",
     init_rc: ["bluetooth-service-kernel.rc"],
-    // IBluetoothHci/default V1 is declared in this device's manifest.xml.
+    vintf_fragments: ["bluetooth-service-kernel.xml"],
     srcs: [
         "BluetoothHci.cpp",
         "HciSession.cpp",
