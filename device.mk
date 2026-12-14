@@ -84,9 +84,8 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.camera.device@1.0.vendor \
     vendor.qti.hardware.camera.postproc@1.0.vendor
 
-# Display
-# The vendor repository supplies the prebuilt display stack.
-
+# Display services and the platform libraries used by Mesa.
+$(call inherit-product, vendor/oppo/PBEM00/display.mk)
 
 PRODUCT_PACKAGES += \
     android.hardware.memtrack@1.0-impl \
