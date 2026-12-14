@@ -1,0 +1,6 @@
+service vendor.light-default /vendor/bin/hw/android.hardware.light-service.pbem00
+    class hal
+    user root
+    group system
+    interface aidl android.hardware.light.ILights/default
+    shutdown critical

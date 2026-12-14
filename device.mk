@@ -150,10 +150,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0.vendor
 
-# AIDL light service for the panel backlight.
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/../../../vendor/PBEM00/lights/android.hardware.light-service.pbem00:$(TARGET_COPY_OUT_VENDOR)/bin/hw/android.hardware.light-service.pbem00 \
-    $(LOCAL_PATH)/../../../vendor/PBEM00/lights/android.hardware.light-service.pbem00.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.light-service.pbem00.rc
+# Panel backlight
+PRODUCT_PACKAGES += \
+    android.hardware.light-service.pbem00
 
 # Lineage Health
 PRODUCT_PACKAGES += \
