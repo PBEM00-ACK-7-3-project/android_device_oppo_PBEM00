@@ -1,13 +1,14 @@
 /*
- * PBEM00 AIDL lights HAL for the Samsung AMS641RW01 panel.
+ * AIDL lights HAL for a single sysfs panel backlight.
  * Prefer known backlight names, then scan /sys/class/backlight for
  * panels whose backlight device is named after the DSI host.
  */
 
-#define LOG_TAG "android.hardware.light-service.pbem00"
+#define LOG_TAG "android.hardware.lights-service.sysfs"
 
 #include <aidl/android/hardware/light/BnLights.h>
 #include <aidl/android/hardware/light/HwLight.h>
+#include <aidl/android/hardware/light/HwLightEffect.h>
 #include <aidl/android/hardware/light/HwLightState.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
@@ -119,6 +120,7 @@ class Lights : public BnLights {
         l.id = 0;
         l.ordinal = 0;
         l.type = LightType::BACKLIGHT;
+        l.minUpdatePeriodMillis = 0;  // sysfs provides no timing guarantee for effects.
         mLights.push_back(l);
     }
 
@@ -145,6 +147,11 @@ class Lights : public BnLights {
     ndk::ScopedAStatus getLights(std::vector<HwLight>* out) override {
         *out = mLights;
         return ndk::ScopedAStatus::ok();
+    }
+
+    ndk::ScopedAStatus setLightEffects(const std::vector<HwLightEffect>& effects) override {
+        if (effects.empty()) return ndk::ScopedAStatus::ok();
+        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
   private:

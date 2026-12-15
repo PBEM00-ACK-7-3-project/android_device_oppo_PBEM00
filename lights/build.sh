@@ -18,13 +18,14 @@ case "$out" in
     "$device"|"$device"/*|"$top"|"$top"/*) fail "OUT_DIR must be outside the source trees" ;;
 esac
 
-api="$top/hardware/interfaces/light/aidl/aidl_api/android.hardware.light/2"
+version=3
+api="$top/hardware/interfaces/light/aidl/aidl_api/android.hardware.light/$version"
 binder="$top/frameworks/native/libs/binder/ndk"
 tools="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
-service=android.hardware.light-service.pbem00
+service=android.hardware.lights-service.sysfs
 mapfile -t hashes < "$api/.hash"
 hash=${hashes[-1]}
-[[ $hash =~ ^[0-9a-f]{40}$ ]] || fail "Invalid frozen ILights V2 hash"
+[[ $hash =~ ^[0-9a-f]{40}$ ]] || fail "Invalid frozen ILights V$version hash"
 
 mkdir -p -- "$out"
 work=$(mktemp -d "$out/.lights.XXXXXXXX")
@@ -33,7 +34,7 @@ export TMPDIR="$work"
 elf="$work/$service"
 
 "$aidl" --lang=ndk --structured --stability=vintf --min_sdk_version=30 \
-    --version=2 --hash="$hash" --omit_invocation -I "$api" \
+    --version="$version" --hash="$hash" --omit_invocation -I "$api" \
     -h "$work/include" -o "$work/gen" "$api"/android/hardware/light/*.aidl
 
 "$tools/aarch64-linux-android30-clang++" -std=c++17 -O2 -static-libstdc++ \
@@ -59,4 +60,4 @@ grep -E '\(NEEDED\).*\[libbinder_ndk\.so\]' "$work/dynamic" \
     || fail "Missing direct dependency on libbinder_ndk.so"
 
 mv -fT -- "$elf" "$out/$service"
-printf 'Built %s (ILights V2, %s)\n' "$out/$service" "$hash"
+printf 'Built %s (ILights V%s, %s)\n' "$out/$service" "$version" "$hash"

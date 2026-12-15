@@ -151,7 +151,7 @@ PRODUCT_PACKAGES += \
 
 # Panel backlight
 PRODUCT_PACKAGES += \
-    android.hardware.light-service.pbem00
+    android.hardware.lights-service.sysfs
 
 # Lineage Health
 PRODUCT_PACKAGES += \

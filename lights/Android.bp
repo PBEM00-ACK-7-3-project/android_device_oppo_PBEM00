@@ -3,14 +3,14 @@ package {
 }
 
 cc_binary {
-    name: "android.hardware.light-service.pbem00",
+    name: "android.hardware.lights-service.sysfs",
     vendor: true,
     relative_install_path: "hw",
-    init_rc: ["android.hardware.light-service.pbem00.rc"],
-    vintf_fragments: ["android.hardware.light-service.pbem00.xml"],
+    init_rc: ["lights-default.rc"],
+    vintf_fragments: ["lights-default.xml"],
     srcs: ["lights_main.cpp"],
     shared_libs: [
-        "android.hardware.light-V2-ndk",
+        "android.hardware.light-V3-ndk",
         "libbinder_ndk",
         "liblog",
     ],

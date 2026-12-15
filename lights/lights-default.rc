@@ -1,4 +1,4 @@
-service vendor.light-default /vendor/bin/hw/android.hardware.light-service.pbem00
+service vendor.light-default /vendor/bin/hw/android.hardware.lights-service.sysfs
     class hal
     user root
     group system
