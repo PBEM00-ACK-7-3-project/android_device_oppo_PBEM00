@@ -75,6 +75,7 @@ int descriptorFor(const PluginSpec& spec, ae::Descriptor* result) {
     flags.audioModeIndication = native.flags & EFFECT_FLAG_AUDIO_MODE_IND;
     flags.audioSourceIndication = native.flags & EFFECT_FLAG_AUDIO_SOURCE_IND;
     flags.bypass = native.flags & EFFECT_FLAG_NO_PROCESS;
+    flags.notEligibleForSuspend = native.flags & EFFECT_FLAG_NOT_ELIGIBLE_SUSPEND;
     if (spec.typedNoiseSuppression) {
         ae::Range::NoiseSuppressionRange range;
         range.min = ae::NoiseSuppression::make<ae::NoiseSuppression::level>(ae::NoiseSuppression::Level::LOW);
@@ -642,7 +643,7 @@ class NativeEffect final : public ae::BnEffect {
     }
     static void* workerEntry(void* self) { static_cast<NativeEffect*>(self)->worker(); return nullptr; }
     void worker() {
-        pthread_setname_np(pthread_self(), "pbem00-effect");
+        pthread_setname_np(pthread_self(), "audio-effect");
         for (;;) {
             EventFlag* event;
             {

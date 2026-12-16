@@ -22,6 +22,7 @@
 
 #define LOG_TAG "AHAL_Main"
 #include <Log.h>
+#include <aidl/android/hardware/audio/core/sounddose/ISoundDose.h>
 #include <aidl/android/hardware/bluetooth/audio/IBluetoothAudioProviderFactory.h>
 #include <android-base/properties.h>
 #include <android/binder_ibinder_platform.h>
@@ -44,10 +45,11 @@ using aidl::android::hardware::audio::core::internal::getConfiguration;
 namespace {
 
 // These are generated frozen identities, not locally overridden Binder values.
-static_assert(aidl::android::hardware::audio::core::IConfig::version == 3);
-static_assert(aidl::android::hardware::audio::core::IModule::version == 3);
-static_assert(aidl::android::hardware::audio::effect::IFactory::version == 3);
-static_assert(aidl::android::hardware::bluetooth::audio::IBluetoothAudioProviderFactory::version == 5);
+static_assert(aidl::android::hardware::audio::core::IConfig::version == 4);
+static_assert(aidl::android::hardware::audio::core::IModule::version == 4);
+static_assert(aidl::android::hardware::audio::core::sounddose::ISoundDose::version == 4);
+static_assert(aidl::android::hardware::audio::effect::IFactory::version == 4);
+static_assert(aidl::android::hardware::bluetooth::audio::IBluetoothAudioProviderFactory::version == 6);
 
 ChildInterface<Module> createModule(const std::string& name,
                                     std::unique_ptr<Module::Configuration>&& config) {

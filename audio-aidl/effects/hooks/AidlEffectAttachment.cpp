@@ -1,4 +1,5 @@
 #include "AidlEffectAttachment.h"
+#include <Utils.h>
 #include <aidl/android/media/audio/common/AudioChannelLayout.h>
 #include <aidl/android/media/audio/common/AudioFormatDescription.h>
 #include <aidl/android/media/audio/common/AudioFormatType.h>
@@ -87,11 +88,10 @@ PcmFormat makePcmFormat(const ::aidl::android::media::audio::common::AudioFormat
         case AudioChannelLayout::layoutMask: result.layout = layout.get<AudioChannelLayout::layoutMask>(); break;
         case AudioChannelLayout::indexMask: result.layout = layout.get<AudioChannelLayout::indexMask>(); break;
         case AudioChannelLayout::voiceMask: result.layout = layout.get<AudioChannelLayout::voiceMask>(); break;
+        case AudioChannelLayout::acnMask: result.layout = layout.get<AudioChannelLayout::acnMask>(); break;
         default: return {};
     }
-    // Frozen media-common V4 supports these three mask representations. Same
-    // semantics as audio/aidl/common/Utils.h without its V5-only Ambisonics APIs.
-    result.channels = __builtin_popcount(static_cast<uint32_t>(result.layout) & 0x7fffffffu);
+    result.channels = ::aidl::android::hardware::audio::common::getChannelCount(layout);
     return result;
 }
 } // namespace pbem00::audio::hooks

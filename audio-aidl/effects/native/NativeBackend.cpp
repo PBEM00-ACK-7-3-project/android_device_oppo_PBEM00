@@ -61,9 +61,6 @@ int validateSpec(const PluginSpec& spec) {
         (d.flags & EFFECT_FLAG_INPUT_MASK) == EFFECT_FLAG_INPUT_PROVIDER ||
         (d.flags & EFFECT_FLAG_OUTPUT_MASK) == EFFECT_FLAG_OUTPUT_PROVIDER ||
         (d.flags & 0xfe000000u)) return -ENOTSUP;
-    // Frozen V3 cannot represent notEligibleForSuspend: reject rather than
-    // silently discard the native descriptor's suspend semantics.
-    if (d.flags & EFFECT_FLAG_NOT_ELIGIBLE_SUSPEND) return -ENOTSUP;
     if (spec.requiresStreamControl || (d.flags & (EFFECT_FLAG_HW_ACC_MASK | EFFECT_FLAG_NO_PROCESS)))
         return -ENOTSUP; // Descriptor visibility is not a proven hardware transport.
     // Volume-controller negotiation has no representation in VolumeStereo's void reply.

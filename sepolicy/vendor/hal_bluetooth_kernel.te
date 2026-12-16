@@ -1,5 +1,5 @@
 # Reuse the platform Bluetooth HAL domain; no global platform policy changes.
-type pbem00_rfkill_device, dev_type;
-allow hal_bluetooth_default pbem00_rfkill_device:chr_file { open write getattr };
+type vendor_rfkill_device, dev_type;
+allow hal_bluetooth_default vendor_rfkill_device:chr_file { open write getattr };
 # sendmsg/recvmsg plus eventfd/poll on MGMT and USER sockets.
 allow hal_bluetooth_default self:bluetooth_socket { getattr getopt setopt };

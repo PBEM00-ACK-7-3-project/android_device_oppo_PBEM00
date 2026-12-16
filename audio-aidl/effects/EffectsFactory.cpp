@@ -126,7 +126,7 @@ ndk::ScopedAStatus Factory::queryProcessing(const std::optional<Processing::Type
     // Processing stream type
     for (const auto& procIter : processings) {
         if (!in_type.has_value() || in_type.value() == procIter.first) {
-            Processing process = {.type = procIter.first /* Processing::Type */};
+            Processing process = {.type = procIter.first, .ids = {}};
             for (const auto& libs : procIter.second /* std::vector<struct EffectLibraries> */) {
                 for (const auto& lib : libs.libraries /* std::vector<struct Library> */) {
                     Descriptor desc;

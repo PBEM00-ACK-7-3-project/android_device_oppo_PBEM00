@@ -3,7 +3,7 @@
 namespace pbem00::audio::effects {
 namespace {
 // The unique installed name avoids selecting the old vendor preprocessing file.
-constexpr char path[] = "/vendor/lib64/soundfx/libpbem00preprocessing-a16.so";
+constexpr char path[] = "/vendor/lib64/soundfx/libaudio_preprocessing_webrtc.so";
 }
 const PluginSpec& modernNoiseSuppression() {
     static const PluginSpec spec{

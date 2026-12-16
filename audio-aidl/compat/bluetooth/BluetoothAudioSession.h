@@ -189,7 +189,7 @@ class BluetoothAudioSession {
     std::vector<LatencyMode> GetSupportedLatencyModes();
     void SetLatencyMode(const LatencyMode& latency_mode);
 
-    // Frozen V5 IBluetoothAudioPort has no updateSinkLatency transaction.
+    void UpdateSinkLatency(int64_t latency_ms);
 
     // The control function writes stream to FMQ
     size_t OutWritePcmData(const void* buffer, size_t bytes);

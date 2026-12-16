@@ -23,9 +23,17 @@ PRODUCT_PACKAGES += \
 
 # Audio
 PRODUCT_PACKAGES += \
-    android.hardware.audio.service-aidl.pbem00 \
-    audio_routing_map_pbem00.xml \
+    android.hardware.audio.service-aidl.tinyalsa \
     android.hardware.soundtrigger@2.3-impl
+
+# Platform playback plugins loaded from audio_effects_config.xml.
+PRODUCT_PACKAGES += \
+    libbundleaidl \
+    libdownmixaidl \
+    libdynamicsprocessingaidl \
+    libloudnessenhanceraidl \
+    libreverbaidl \
+    libvisualizeraidl
 
 PRODUCT_PACKAGES += \
     audio.r_submix.default \
@@ -106,7 +114,7 @@ PRODUCT_PACKAGES += \
 
 # Fingerprint
 PRODUCT_PACKAGES += \
-    android.hardware.biometrics.fingerprint@2.3-service.PBEM00 \
+    android.hardware.biometrics.fingerprint@2.3-service.oppo \
     android.hardware.biometrics.fingerprint@2.3.vendor \
     vendor.oppo.hardware.biometrics.fingerprint@2.1
 

@@ -1,8 +1,8 @@
 cc_binary {
-    name: "android.hardware.biometrics.fingerprint@2.3-service.PBEM00",
+    name: "android.hardware.biometrics.fingerprint@2.3-service.oppo",
     defaults: ["hidl_defaults"],
-    init_rc: ["android.hardware.biometrics.fingerprint@2.3-service.PBEM00.rc"],
-    vintf_fragments: ["android.hardware.biometrics.fingerprint@2.3-service.PBEM00.xml"],
+    init_rc: ["fingerprint-service-oppo.rc"],
+    vintf_fragments: ["fingerprint-service-oppo.xml"],
     relative_install_path: "hw",
     srcs: [
         "BiometricsFingerprint.cpp",
@@ -27,7 +27,7 @@ cc_binary {
 }
 
 cc_library_static {
-    name: "libudfps_extension.PBEM00",
+    name: "libudfps_extension.sde",
     srcs: ["UdfpsExtension.cpp"],
     include_dirs: [
         "frameworks/native/services/surfaceflinger/CompositionEngine/include",

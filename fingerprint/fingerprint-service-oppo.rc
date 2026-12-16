@@ -35,7 +35,7 @@ service vendor.fps_hal /vendor/bin/hw/vendor.oppo.hardware.biometrics.fingerprin
     user system
     group system input uhid
 
-service vendor.fps_hal.PBEM00 /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.3-service.PBEM00
+service vendor.fps_hal.adapter /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.3-service.oppo
     class late_start
     user system
     group system input uhid

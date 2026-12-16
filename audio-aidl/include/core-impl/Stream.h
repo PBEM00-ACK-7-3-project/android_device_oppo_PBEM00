@@ -39,9 +39,7 @@
 #include <aidl/android/media/audio/common/AudioDevice.h>
 #include <aidl/android/media/audio/common/AudioIoFlags.h>
 #include <aidl/android/media/audio/common/AudioOffloadInfo.h>
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 #include <aidl/android/media/audio/common/FlushFromFrameAccuracy.h>
-#endif
 #include <aidl/android/media/audio/common/MicrophoneInfo.h>
 #include <android-base/thread_annotations.h>
 #include <error/expected_utils.h>
@@ -273,14 +271,12 @@ struct DriverInterface {
                                                           int32_t* /*latency*/) {
         return ::android::OK;
     }
-#if PBEM00_AUDIO_CORE_VERSION >= 4
     // Implement 'flushFromFrame' for offload stream if it is supported.
     virtual ::android::status_t flushFromFrame(
             ::aidl::android::media::audio::common::FlushFromFrameAccuracy /*accuracy*/,
             int32_t /*position*/, int32_t* /*flushFromPosition*/) {
         return ::android::INVALID_OPERATION;
     }
-#endif
     virtual void shutdown() = 0;  // This function is only called once.
 };
 
@@ -518,6 +514,11 @@ class StreamCommonDelegator : public BnStreamCommon {
             override {
         auto delegate = mDelegate.lock();
         return delegate != nullptr ? delegate->removeEffect(in_effect)
+                                   : ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+    }
+    ndk::ScopedAStatus createMmapBuffer(MmapBufferDescriptor* _aidl_return) override {
+        auto delegate = mDelegate.lock();
+        return delegate != nullptr ? delegate->createMmapBuffer(_aidl_return)
                                    : ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
     // It is possible that on the client side the proxy for IStreamCommon will outlive

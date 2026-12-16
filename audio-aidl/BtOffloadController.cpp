@@ -113,14 +113,22 @@ class ProviderFactory final : public bc::BnBluetoothAudioProviderFactory {
     }
     ndk::ScopedAStatus getProviderCapabilities(bc::SessionType type,
                                                std::vector<bc::AudioCapabilities>* result) override {
+        // These V6 sessions use getProviderInfo, not the legacy capability query.
+        if (type == bc::SessionType::LE_AUDIO_PERIPHERAL_OFFLOAD_ENCODING_DATAPATH ||
+            type == bc::SessionType::LE_AUDIO_PERIPHERAL_OFFLOAD_DECODING_DATAPATH ||
+            type == bc::SessionType::LE_AUDIO_BROADCAST_HARDWARE_OFFLOAD_DECODING_DATAPATH) {
+            result->clear();
+            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+        }
         *result = type == kSession ? capabilities() : std::vector<bc::AudioCapabilities>{};
         return ndk::ScopedAStatus::ok();
     }
-    ndk::ScopedAStatus getProviderInfo(bc::SessionType,
+    ndk::ScopedAStatus getProviderInfo(bc::SessionType type,
                                       std::optional<bc::IBluetoothAudioProviderFactory::ProviderInfo>* result) override {
         *result = std::nullopt;
-        // WCN3990 uses the legacy A2DP codec session, not offload-v2/ISO.
-        return ndk::ScopedAStatus::fromStatus(STATUS_UNKNOWN_TRANSACTION);
+        // The stack probes this transaction to select A2DP codec extensibility.
+        if (type == kSession) return ndk::ScopedAStatus::fromStatus(STATUS_UNKNOWN_TRANSACTION);
+        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 };
 }  // namespace

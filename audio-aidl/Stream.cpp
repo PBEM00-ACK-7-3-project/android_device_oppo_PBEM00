@@ -45,9 +45,7 @@ using aidl::android::media::audio::common::AudioLatencyMode;
 using aidl::android::media::audio::common::AudioOffloadInfo;
 using aidl::android::media::audio::common::AudioOutputFlags;
 using aidl::android::media::audio::common::AudioPlaybackRate;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 using aidl::android::media::audio::common::FlushFromFrameAccuracy;
-#endif
 using aidl::android::media::audio::common::MicrophoneDynamicInfo;
 using aidl::android::media::audio::common::MicrophoneInfo;
 
@@ -373,12 +371,10 @@ StreamInWorkerLogic::Status StreamInWorkerLogic::cycle() {
                 populateReplyWrongState(&reply, command);
             }
             break;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
         case Tag::flushFromFrame:
             LOG(ERROR) << __func__ << ": flushFromFrame is not supported for input stream";
             populateReplyUnsupportedCommand(&reply, command);
             break;
-#endif
     }
     reply.state = mState;
     LOG(severity) << __func__ << ": writing reply " << reply.toString();
@@ -768,7 +764,6 @@ StreamOutWorkerLogic::Status StreamOutWorkerLogic::cycle() {
                 populateReplyWrongState(&reply, command);
             }
             break;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
         case Tag::flushFromFrame: {
             if (mContext->isOffload() && mContext->getFormat().type == AudioFormatType::PCM) {
                 bool validState = false;
@@ -819,7 +814,6 @@ StreamOutWorkerLogic::Status StreamOutWorkerLogic::cycle() {
                 populateReplyUnsupportedCommand(&reply, command);
             }
         } break;
-#endif
     }
     reply.state = mState;
     LOG(severity) << __func__ << ": writing reply " << reply.toString();
@@ -1347,7 +1341,6 @@ ndk::ScopedAStatus StreamOut::selectPresentation(int32_t in_presentationId, int3
 }
 
 ndk::ScopedAStatus StreamOut::validateMetadata(const SourceMetadata& sourceMetadata) {
-#if PBEM00_AUDIO_CORE_VERSION >= 4
     for (const auto& track : sourceMetadata.tracks) {
         if (const auto& codecMime = track.codecProvenance;
             codecMime.has_value() && !codecMime->empty()) {
@@ -1357,9 +1350,6 @@ ndk::ScopedAStatus StreamOut::validateMetadata(const SourceMetadata& sourceMetad
             }
         }
     }
-#else
-    (void)sourceMetadata; // codecProvenance is absent in frozen audio-common V4.
-#endif
     return ndk::ScopedAStatus::ok();
 }
 

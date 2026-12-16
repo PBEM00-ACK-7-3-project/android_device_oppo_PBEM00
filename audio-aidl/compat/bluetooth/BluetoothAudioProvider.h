@@ -125,7 +125,15 @@ class BluetoothAudioProvider : public BnBluetoothAudioProvider {
             const A2dpConfigurationHint& hint,
             std::optional<audio::A2dpConfiguration>* _aidl_return) override;
 
-    // Device-owned frozen V5 copy: no V6 ASE codec-configured transaction.
+    ndk::ScopedAStatus getLeAudioAseCodecConfiguredParameters(
+            const std::optional<std::vector<std::optional<
+                    ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
+                    in_sinkAseConfiguration,
+            const std::optional<std::vector<std::optional<
+                    ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
+                    in_sourceAseConfiguration,
+            std::optional<::aidl::android::hardware::bluetooth::audio::IBluetoothAudioProvider::
+                                  LeAudioAseCodecConfiguredResponse>* _aidl_return) override;
 
     virtual bool isValid(const SessionType& sessionType) = 0;
 

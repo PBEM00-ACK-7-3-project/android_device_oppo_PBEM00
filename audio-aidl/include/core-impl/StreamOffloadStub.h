@@ -139,11 +139,9 @@ class DriverOffloadStubImpl : public DriverStubImpl {
     ::android::status_t start() override;
     ::android::status_t transfer(void* buffer, size_t frameCount, size_t* actualFrameCount,
                                  int32_t* latencyMs) override;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
     ::android::status_t flushFromFrame(
             ::aidl::android::media::audio::common::FlushFromFrameAccuracy accuracy,
             int32_t position, int32_t* flushFromPosition) override;
-#endif
     void shutdown() override;
 
     ::android::status_t refinePosition(StreamDescriptor::Position* position) override;

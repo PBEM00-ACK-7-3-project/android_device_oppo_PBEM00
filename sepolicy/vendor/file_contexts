@@ -2,8 +2,11 @@
 /bt_firmware(/.*)?                                      u:object_r:bt_firmware_file:s0
 /firmware(/.*)?                                         u:object_r:vendor_firmware_file:s0
 
+/(vendor|system/vendor)/bin/hw/android\.hardware\.audio\.service-aidl\.tinyalsa    u:object_r:hal_audio_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.3-service\.oppo    u:object_r:hal_fingerprint_default_exec:s0
+
 # Device-owned native kernel HCI service and per-index rfkill control.
-/vendor/bin/hw/android\.hardware\.bluetooth-service\.kernel    u:object_r:hal_bluetooth_default_exec:s0
-/dev/rfkill    u:object_r:pbem00_rfkill_device:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.bluetooth-service\.kernel    u:object_r:hal_bluetooth_default_exec:s0
+/dev/rfkill    u:object_r:vendor_rfkill_device:s0
 
 /(vendor|system/vendor)/bin/hw/android\.hardware\.lights-service\.sysfs    u:object_r:hal_light_default_exec:s0

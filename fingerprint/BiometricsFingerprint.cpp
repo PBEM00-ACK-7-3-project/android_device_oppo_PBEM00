@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#define LOG_TAG "android.hardware.biometrics.fingerprint@2.3-service.PBEM00"
-#define LOG_VERBOSE "android.hardware.biometrics.fingerprint@2.3-service.PBEM00"
+#define LOG_TAG "android.hardware.biometrics.fingerprint@2.3-service.oppo"
+#define LOG_VERBOSE "android.hardware.biometrics.fingerprint@2.3-service.oppo"
 
 #include <hardware/hardware.h>
 #include <hardware/fingerprint.h>

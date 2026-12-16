@@ -28,9 +28,7 @@ using aidl::android::hardware::audio::common::SourceMetadata;
 using aidl::android::media::audio::common::AudioDevice;
 using aidl::android::media::audio::common::AudioFormatType;
 using aidl::android::media::audio::common::AudioOffloadInfo;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 using aidl::android::media::audio::common::FlushFromFrameAccuracy;
-#endif
 using aidl::android::media::audio::common::MicrophoneInfo;
 
 namespace aidl::android::hardware::audio::core {
@@ -284,7 +282,6 @@ DriverOffloadStubImpl::DriverOffloadStubImpl(const StreamContext& context,
     return ::android::OK;
 }
 
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 ::android::status_t DriverOffloadStubImpl::flushFromFrame(FlushFromFrameAccuracy accuracy,
                                                           int32_t position,
                                                           int32_t* flushFromPosition) {
@@ -333,7 +330,6 @@ DriverOffloadStubImpl::DriverOffloadStubImpl(const StreamContext& context,
     return ::android::OK;
 }
 
-#endif
 
 ::android::status_t DriverOffloadStubImpl::handleApeTransfer(void* buffer, size_t frameCount,
                                                              size_t* actualFrameCount) {

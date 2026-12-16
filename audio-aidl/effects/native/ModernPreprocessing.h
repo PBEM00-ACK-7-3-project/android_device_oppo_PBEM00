@@ -2,9 +2,9 @@
 #pragma once
 #include "NativeBackend.h"
 namespace pbem00::audio::effects {
-// Required digest of the Android 16 preprocessing engine.
+// SHA-256 of the matching arm64 WebRTC preprocessing engine.
 inline constexpr char kModernPreprocessingSha256[] =
-    "b2671137fd255ed2726e34639e32c3c25c255952653054cda525928aa5dffcc2";
+    "3fb5ab0cb3b7d083c03a1daa3fdb6dba7c3dddc25ab53a403ef6dc45f75ee6a8";
 const PluginSpec& modernNoiseSuppression();
 const PluginSpec& modernAcousticEchoCanceler();
 } // namespace pbem00::audio::effects

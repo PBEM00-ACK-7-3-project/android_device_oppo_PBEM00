@@ -14,14 +14,12 @@
  * limitations under the License.
  */
 
-#define LOG_TAG "BTAudioProviderStub"
+#define LOG_TAG "BTAudioProvider"
 
 #include "BluetoothAudioProvider.h"
 
 #include <BluetoothAudioSessionReport.h>
 #include <android-base/logging.h>
-
-#include "a2dp/A2dpOffloadCodecFactory.h"
 
 namespace aidl {
 namespace android {
@@ -273,6 +271,22 @@ ndk::ScopedAStatus BluetoothAudioProvider::getLeAudioBroadcastDatapathConfigurat
     (void)in_context;
     (void)in_streamMap;
     (void)_aidl_return;
+    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+}
+
+ndk::ScopedAStatus BluetoothAudioProvider::getLeAudioAseCodecConfiguredParameters(
+        const std::optional<std::vector<std::optional<
+                ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
+                in_sinkAseConfiguration,
+        const std::optional<std::vector<std::optional<
+                ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
+                in_sourceAseConfiguration,
+        std::optional<::aidl::android::hardware::bluetooth::audio::IBluetoothAudioProvider::
+                              LeAudioAseCodecConfiguredResponse>* _aidl_return) {
+    // WCN3990 has no LE Audio peripheral or ISO data path.
+    (void)in_sinkAseConfiguration;
+    (void)in_sourceAseConfiguration;
+    if (_aidl_return != nullptr) _aidl_return->reset();
     return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
 }
 

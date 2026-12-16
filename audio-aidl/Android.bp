@@ -1,71 +1,81 @@
-//
-// PBEM00 AIDL audio HAL service (fork of hardware/interfaces/audio/aidl/default,
-// backend: StreamPrimary over tinyalsa; BT provider factory registered in-process
-// through device-owned frozen-V5 session/provider compatibility copies).
-// This file is source inventory only for the independent NDK recipe; no graph
-// evaluation or image build is required by that recipe.
-//
 // SPDX-License-Identifier: Apache-2.0
-//
+// The primary module, effects factory and classic Bluetooth provider share one process.
 
 package {
-    default_applicable_licenses: ["PBEM00_audio_aidl_license"],
+    default_applicable_licenses: ["tinyalsa_audio_aidl_license"],
 }
 
 license {
-    name: "PBEM00_audio_aidl_license",
+    name: "tinyalsa_audio_aidl_license",
+    visibility: [":__subpackages__"],
     license_kinds: ["SPDX-license-identifier-Apache-2.0"],
     license_text: ["NOTICE"],
 }
 
+// Keep the same frozen types on both sides of the stream/effect boundary.
 cc_defaults {
-    name: "aidlaudioservice_pbem00_defaults",
+    name: "tinyalsa_audio_effect_defaults",
     vendor: true,
+    compile_multilib: "64",
+    cpp_std: "c++20",
     shared_libs: [
+        "android.hardware.audio.effect-V4-ndk",
+        "android.hardware.audio.common-V5-ndk",
+        "android.media.audio.common.types-V5-ndk",
+        "android.media.audio.eraser.types-V2-ndk",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        "libaudioaidlcommon",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    cflags: [
+        "-DBACKEND_NDK",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-deprecated-anon-enum-enum-conversion",
+        "-Wno-missing-designated-field-initializers",
+    ],
+}
+
+cc_defaults {
+    name: "aidlaudioservice_tinyalsa_defaults",
+    defaults: ["tinyalsa_audio_effect_defaults"],
+    local_include_dirs: ["include"],
+    shared_libs: [
+        "android.hardware.audio.core-V4-ndk",
+        "android.hardware.audio.core.sounddose-V4-ndk",
+        "android.hardware.bluetooth.audio-V6-ndk",
         "libalsautilsv2",
         "libaudio_aidl_conversion_common_ndk",
-        "libaudioaidlcommon",
         "libaudioutils",
         "libbase",
-        "libbinder_ndk",
         "libcutils",
         "libfmq",
-        "libnbaio_mono",
-        "liblog",
         "libmedia_helper",
+        "libnbaio_mono",
         "libstagefright_foundation",
         "libtinyalsav2",
         "libutils",
         "libxml2",
-        "android.hardware.audio.core-V3-ndk",
-        "android.hardware.audio.common-V4-ndk",
-        "android.hardware.audio.effect-V3-ndk",
-        "android.hardware.audio.core.sounddose-V3-ndk",
-        "android.media.audio.common.types-V4-ndk",
-        "android.media.audio.eraser.types-V1-ndk",
-        "android.hardware.bluetooth.audio-V5-ndk",
-        "android.hardware.common-V2-ndk",
-        "android.hardware.common.fmq-V1-ndk",
     ],
     header_libs: [
         "libaudio_system_headers",
-        "libaudioaidl_headers",
+        "libexpectedutils_headers",
+        "libhardware_headers",
         "libxsdc-utils",
-    ],
-    cflags: [
-        "-DBACKEND_NDK",
-        "-DPBEM00_BT_OFFLOAD",
-        "-DPBEM00_AUDIO_CORE_VERSION=3",
     ],
 }
 
-cc_library {
-    name: "libaudioservicepbem00impl",
+cc_library_shared {
+    name: "libaudio_tinyalsa_impl",
     defaults: [
-        "aidlaudioservice_pbem00_defaults",
+        "aidlaudioservice_tinyalsa_defaults",
+        "aconfig_lib_cc_static_link.defaults",
     ],
     export_include_dirs: ["include"],
-    local_include_dirs: ["compat/audio-common", "compat/bluetooth"],
+    local_include_dirs: ["compat/bluetooth"],
     srcs: [
         "Bluetooth.cpp",
         "Config.cpp",
@@ -95,64 +105,47 @@ cc_library {
         "compat/bluetooth/BluetoothAudioSession.cpp",
         "compat/bluetooth/BluetoothAudioProvider.cpp",
     ],
+    static_libs: ["btaudiohal_flags_c_lib"],
     shared_libs: [
-
-        "libaudio_aidl_conversion_common_ndk",
-        "libaudioutils",
-        "libpbem00audioeffecthooks",
-        "liblog",
-        "libmedia_helper",
+        "libaudio_stream_effects",
         "libmediautils_vendor",
-        "libstagefright_foundation",
         "libtinyxml2",
         "libtinycompress",
     ],
-    export_shared_lib_headers: [
-        "libaudio_aidl_conversion_common_ndk",
-    ],
+    export_shared_lib_headers: ["libaudio_aidl_conversion_common_ndk"],
     cflags: [
-        "-Wall",
-        "-Wextra",
-        "-Werror",
         "-Wthread-safety",
-        "-Wno-missing-designated-field-initializers",
         "-Wno-missing-field-initializers",
-        "-Wno-deprecated-anon-enum-enum-conversion",
         "-Wno-deprecated-enum-float-conversion",
         "-Wno-deprecated-declarations",
         "-Wno-deprecated-copy-with-user-provided-copy",
         "-Wno-nontrivial-memcall",
-        "-DBACKEND_NDK",
-        "-DPBEM00_BT_OFFLOAD",
-        "-DPBEM00_AUDIO_CORE_VERSION=3",
     ],
 }
 
 cc_binary {
-    name: "android.hardware.audio.service-aidl.pbem00",
-    defaults: [
-        "aidlaudioservice_pbem00_defaults",
-    ],
+    name: "android.hardware.audio.service-aidl.tinyalsa",
+    defaults: ["aidlaudioservice_tinyalsa_defaults"],
     relative_install_path: "hw",
-    init_rc: ["android.hardware.audio.service-aidl.pbem00.rc"],
+    init_rc: ["audio-service-tinyalsa.rc"],
     vintf_fragments: [
         "audio_core_default.xml",
+        "audio_effect_factory.xml",
         "bluetooth_audio.xml",
     ],
     srcs: ["main.cpp"],
     shared_libs: [
-        "libaudioservicepbem00impl",
-        "libpbem00effectsfactory",
+        "libaudio_tinyalsa_impl",
+        "libaudio_effects_factory_tinyalsa",
     ],
-    cflags: [
-        "-Wall",
-        "-Wextra",
-        "-Werror",
+    required: [
+        "audio_routing_map_tinyalsa.xml",
+        "tinyalsa_audio_effects_config",
     ],
 }
 
 prebuilt_etc {
-    name: "audio_routing_map_pbem00.xml",
+    name: "audio_routing_map_tinyalsa.xml",
     vendor: true,
     src: "audio_routing_map.xml",
     filename: "audio_routing_map.xml",

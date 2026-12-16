@@ -60,9 +60,7 @@ using aidl::android::media::audio::common::AudioPortConfig;
 using aidl::android::media::audio::common::AudioPortExt;
 using aidl::android::media::audio::common::AudioProfile;
 using aidl::android::media::audio::common::Boolean;
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 using aidl::android::media::audio::common::FlushFromFrameSupport;
-#endif
 using aidl::android::media::audio::common::Int;
 using aidl::android::media::audio::common::MicrophoneInfo;
 using aidl::android::media::audio::common::PcmType;
@@ -1922,12 +1920,10 @@ ndk::ScopedAStatus Module::bluetoothParametersUpdated() {
     return mStreams.bluetoothParametersUpdated();
 }
 
-#if PBEM00_AUDIO_CORE_VERSION >= 4
 ndk::ScopedAStatus Module::getFlushFromFrameSupport(const AudioPortConfig& in_config __unused,
                                                     FlushFromFrameSupport* _aidl_return __unused) {
     LOG(VERBOSE) << __func__ << ": " << mType;
     return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
 }
-#endif
 
 }  // namespace aidl::android::hardware::audio::core

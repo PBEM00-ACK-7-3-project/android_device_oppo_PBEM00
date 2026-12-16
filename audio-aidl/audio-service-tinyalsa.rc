@@ -1,5 +1,9 @@
-service vendor.audio-hal-aidl /vendor/bin/hw/android.hardware.audio.service-aidl.pbem00
+service vendor.audio-hal-aidl /vendor/bin/hw/android.hardware.audio.service-aidl.tinyalsa
     class hal
+    interface aidl android.hardware.audio.core.IConfig/default
+    interface aidl android.hardware.audio.core.IModule/default
+    interface aidl android.hardware.audio.effect.IFactory/default
+    interface aidl android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default
     user audioserver
     # media gid needed for /dev/fm (radio) and for /data/misc/media (tee)
     group audio camera drmrpc inet media mediadrm net_bt net_bt_admin net_bw_acct wakelock context_hub
