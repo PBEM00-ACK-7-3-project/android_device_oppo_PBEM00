@@ -16,6 +16,7 @@
 | 蓝牙和无线网络 | [内核 HCI 服务](bluetooth-hci-kernel/) · [WLAN 配置](wifi/) |
 | 指纹与背光 | [指纹服务](fingerprint/) · [接口](interfaces/) · [背光服务](lights/) |
 | 早期启动、挂载和设备权限 | [init 脚本](init/) · [fstab](init/fstab.qcom) · [设备节点规则](init/ueventd.qcom.rc) |
+| 电源管理与内核模块 | [IPower V7](power/) · [启动后入口](init/init.qcom.post_boot.sh) · [两阶段模块装配](kernel/stage-modules.py) |
 | 接口声明与访问控制 | [VINTF](manifest.xml) · [兼容性矩阵](compatibility_matrix.xml) · [SELinux](sepolicy/vendor/) |
 | 资源覆盖与 OTA | [资源叠加](overlays/) · [releasetools](releasetools/) |
 
@@ -37,6 +38,26 @@ done
 ```
 
 没有输出表示这些输入均存在且非空，不表示整机已构建。产品声明了 `user`、`userdebug` 和 `eng` 三种变体，平台构建还需要完整的 LineageOS 源码树。
+
+## 启动与模块配对
+
+本分支的分区大小和 fstab 对应 **128 GB、已有独立 ext4 metadata 分区** 的 PBEM00。fstab 不会自动创建分区，不能套用到其他 GPT。`init.qcom.post_boot.sh` 仅通知 `vendor.post_boot.parsed=1`；不再写旧版 ZRAM、CPU 最低频率或总线参数。`IPower/default` 使用 V7，未实现的 boost、模式和提示会话不对外宣称支持。
+
+按[内核构建说明](https://github.com/PBEM00-ACK-7-3-project/android-linux-7.3-kernel-sdm670/blob/051beb77de5308e0aa175c918ebee1c318004582/README.md) 构建 `Image.gz`、DTB、DTBO 和模块。以下命令在本仓根目录执行，`KERNEL` 指向内核构建树，`OUT` 指向仓外的新目录。需要 Python 3、kmod 和 OpenSSL。
+
+```sh
+make -C "$KERNEL" ARCH=arm64 LLVM=1 modules_install \
+    INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH="$OUT/modinst"
+python3 -I kernel/stage-modules.py "$KERNEL" "$OUT/modinst" "$OUT/stage"
+```
+
+工具读取该次构建的 `kernel.release`、`Image`、`System.map` 和签名证书，校验模块签名、版本、加载根和依赖闭包。输出 `stage/ramdisk/lib/modules/` 与 `stage/vendor/lib/modules/`，分别供首阶段 ramdisk 与 Vendor 装配使用，不会自动刷机。`gpucc_sdm845` 必须紧跟首阶段的 `gcc_sdm845`，否则 Adreno SMMU 可能无法及时注册。Vendor 在 CPU 调频前加载 `icc_osm_l3`。重新构建时请同步更换内核和这两棵模块树，不能仅按版本名复用旧包。
+
+## 实机核验
+
+- 用 `getprop vendor.post_boot.parsed` 检查启动脚本完成标记；两簇正常默认下限均为 300000 kHz。
+- `ro.surface_flinger.supports_background_blur` 必须是 `1`：[LineageOS 24 合成器](https://github.com/LineageOS/android_frameworks_native/blob/2366c0f273df2d37a667e96c1c267d3459bf4568/services/surfaceflinger/SurfaceFlinger.cpp#L552-L555) 用 `atoi()`，`true` 会被当成 0。解锁后从桌面下拉，核对 `NotificationShade` 图层的 `background_blur_radius` 及底图细节，不能仅看 SystemUI 的 `lastAppliedBlur`。
+- 只读检查 21 个 SoC 热区及 `pm660_tz`，后者的两个被动温度点应各绑定 `cpufreq-cpu0`、`cpufreq-cpu6`。TSENS 不支持非零 `emul_temp`；不要在实机写入模拟温度。
 
 ## 修改服务时
 
