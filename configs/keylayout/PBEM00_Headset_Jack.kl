@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# Single-button remotes that put the hook in the PM660L BTN_3 range.
+# This layout applies to the ALSA jack only, not to the handset keys.
+key 114   HEADSETHOOK
+key 115   VOLUME_UP
+key 226   HEADSETHOOK
+key 260   BUTTON_5
+key 582   VOICE_ASSIST

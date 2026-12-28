@@ -70,6 +70,12 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
+# The analog jack has no accessory ID. Keep BTN_3 as volume down on multi-button headsets.
+ifeq ($(PBEM00_SINGLE_BUTTON_HEADSET),true)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/keylayout/PBEM00_Headset_Jack.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/PBEM00_Headset_Jack.kl
+endif
+
 # WCN3990 legacy codec offload: device provider advertises only implemented codecs.
 PRODUCT_VENDOR_PROPERTIES += \
     persist.vendor.audio.a2dp_codec_extensibility=false \
