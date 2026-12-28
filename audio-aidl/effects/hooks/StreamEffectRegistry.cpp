@@ -163,8 +163,7 @@ void StreamEndpoint::discontinuity() noexcept {
     mEpoch.fetch_add(1, std::memory_order_acq_rel);
 }
 Status StreamEndpoint::stageRender(const void* data, uint32_t frames, const PcmStamp& stamp) noexcept {
-    // Also fail closed for direct callers. Primary signals earlier, before a pipe
-    // enqueue/write attempt, even when timestamp staging itself cannot succeed.
+    // Primary signals before each write even when timestamp staging cannot succeed.
     playbackMayPlay(stamp.routeGeneration);
     if (!live()) return Status::Closed;
     std::unique_lock lock(mMutex, std::try_to_lock);

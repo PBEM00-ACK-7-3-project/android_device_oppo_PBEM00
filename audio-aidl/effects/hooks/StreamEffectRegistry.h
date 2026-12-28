@@ -142,10 +142,10 @@ class StreamEndpoint final : public ReferenceProvider {
     Status referenceFormat(ReferenceFormat*) noexcept override;
     Status queryAvailability(ReferenceAvailability*) noexcept override;
     Status validateAvailability(const ReferenceAvailability&) noexcept override;
-    // Signal BEFORE MonoPipe enqueue, and before every direct PCM write attempt.
+    // Signal before every direct PCM write attempt.
     // Failed/partial writes remain MayPlay; neither underflow nor discontinuity is idle proof.
     Status playbackMayPlay(uint64_t routeGeneration) noexcept;
-    // Control/worker only AFTER all writers joined and all final DROP/stop calls
+    // Control/worker only AFTER writes are excluded and all final DROP/stop calls
     // checked. Caller excludes further enqueue until a later start. Generation checked.
     Status playbackStopped(uint64_t routeGeneration, bool finalStopSucceeded) noexcept;
     PlaybackState playbackState() const { return mPlaybackState.load(std::memory_order_acquire); }

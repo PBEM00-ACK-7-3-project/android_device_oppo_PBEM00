@@ -343,7 +343,7 @@ std::optional<DeviceProfile> getDeviceProfile(
 }
 
 std::optional<struct pcm_config> getPcmConfig(const StreamContext& context, bool isInput) {
-    struct pcm_config config;
+    struct pcm_config config{};
     config.channels = alsa::getChannelCountFromChannelMask(context.getChannelLayout(), isInput);
     if (config.channels == 0) {
         LOG(ERROR) << __func__ << ": invalid channel=" << context.getChannelLayout().toString();

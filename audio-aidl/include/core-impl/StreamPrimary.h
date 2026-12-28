@@ -22,13 +22,13 @@
 #include <android-base/thread_annotations.h>
 
 #include "DriverStubImpl.h"
-#include "StreamAlsaMonoPipe.h"
+#include "StreamAlsaPcm.h"
 #include "primary/PrimaryMixer.h"
 #include "effects/hooks/PcmTimeline.h"
 
 namespace aidl::android::hardware::audio::core {
 
-class StreamPrimary : public StreamAlsaMonoPipe {
+class StreamPrimary : public StreamAlsaPcm {
   public:
     StreamPrimary(StreamContext* context, const Metadata& metadata);
     ~StreamPrimary() override;
@@ -61,15 +61,8 @@ class StreamPrimary : public StreamAlsaMonoPipe {
     void beforePcmWrite(size_t, const void*, size_t) noexcept override;
     void afterPcmWrite(bool) noexcept override;
     void afterPcmRead(size_t, size_t) noexcept override;
-    void afterCaptureDelivered(size_t) noexcept override;
-    bool requiresRealCapture() const noexcept override;
-    bool captureCancelled() const noexcept override { return mCaptureClosing.load(std::memory_order_acquire); }
+    bool requiresRealCapture() const noexcept;
     void onPcmDiscontinuity() noexcept override;
-
-    const bool mIsAsynchronous;
-    int64_t mStartTimeNs = 0;
-    long mFramesSinceStart = 0;
-    bool mSkipNextTransfer = false;
 
   private:
     using AlsaDeviceId = std::pair<int, int>;
@@ -93,12 +86,10 @@ class StreamPrimary : public StreamAlsaMonoPipe {
     bool mA2dp = false;
     uint64_t mBtGeneration = 0;
 
-    // Immutable while PCM I/O threads run: routing changes stop/join before update.
+    // A route change serializes PCM stop before publishing the new generation.
     std::atomic<uint64_t> mReferenceRouteGeneration{0};
     bool mReferenceStaged = false;
-    ::pbem00::audio::hooks::CaptureTimeline mCaptureTimeline;
     ::pbem00::audio::hooks::PcmStamp mDeliveredCaptureStamp; // Stream worker only.
-    std::atomic<bool> mCaptureClosing{false};
     ::pbem00::audio::hooks::PcmStamp pcmStamp(size_t idx, size_t frames, bool capture) noexcept;
 
     DriverStubImpl mStubDriver;

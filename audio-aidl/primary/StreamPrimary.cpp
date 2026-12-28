@@ -46,8 +46,7 @@ using android::base::GetBoolProperty;
 namespace aidl::android::hardware::audio::core {
 
 StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
-    : StreamAlsaMonoPipe(context, metadata, 3 /*readWriteRetries*/),
-      mIsAsynchronous(!!getContext().getAsyncCallback()),
+    : StreamAlsaPcm(context, metadata, 3 /*readWriteRetries*/),
       mStubDriver(getContext()) {
     context->startStreamDataProcessor();
     namespace hooks = ::pbem00::audio::hooks;
@@ -84,15 +83,15 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
 }
 
 StreamPrimary::~StreamPrimary() {
-    mCaptureClosing.store(true, std::memory_order_release);
+    cancelIo();
     cleanupWorker();
 }
 ndk::ScopedAStatus StreamPrimary::prepareToClose() {
-    mCaptureClosing.store(true, std::memory_order_release);
+    cancelIo();
     return StreamCommonImpl::prepareToClose();
 }
 ndk::ScopedAStatus StreamPrimary::close() {
-    mCaptureClosing.store(true, std::memory_order_release);
+    cancelIo();
     return StreamCommonImpl::close();
 }
 bool StreamPrimary::requiresRealCapture() const noexcept {
@@ -101,7 +100,7 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
 
 ::android::status_t StreamPrimary::init(DriverCallbackInterface* callback) {
     RETURN_STATUS_IF_ERROR(mStubDriver.init(callback));
-    return StreamAlsaMonoPipe::init(callback);
+    return StreamAlsaPcm::init(callback);
 }
 
 ::android::status_t StreamPrimary::drain(StreamDescriptor::DrainMode mode) {
@@ -112,13 +111,13 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
 ::android::status_t StreamPrimary::flush() {
     std::lock_guard lock(mLock);
     if (isStubStreamOnWorker()) return mStubDriver.flush();
-    return mDirectBt ? closeAlsa() : StreamAlsaMonoPipe::flush();
+    return closeAlsa();
 }
 
 ::android::status_t StreamPrimary::pause() {
     std::lock_guard lock(mLock);
     if (isStubStreamOnWorker()) return mStubDriver.pause();
-    return mDirectBt ? closeAlsa() : StreamAlsaMonoPipe::pause();
+    return mDirectBt ? closeAlsa() : StreamAlsaPcm::pause();
 }
 
 ::android::status_t StreamPrimary::closeAlsa() {
@@ -126,7 +125,6 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
     // encoder changes with EBUSY while either SCO direction owns the BE.
     const auto stopped = teardownIo();
     onPcmDiscontinuity();
-    mCaptureTimeline.reset(mSampleRate);
     const bool suspended = !mA2dp || pbem00::BtOffloadController::getInstance().suspend();
     const bool released = pbem00::RoutingMap::getInstance().release(this);
     mDirectBt = false;
@@ -174,17 +172,13 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
         closeAlsa();
         return ::android::INVALID_OPERATION;
     }
-    mCaptureTimeline.reset(mSampleRate);
     const auto status = mDirectBt ? openDeviceProxies(&mAlsaDeviceProxies)
-                                   : StreamAlsaMonoPipe::start();
+                                   : StreamAlsaPcm::start();
     if (status != ::android::OK) { closeAlsa(); return status; }
     if (a2dp && (mBtGeneration != bt.generation() || !bt.isStarted())) {
         closeAlsa();
         return ::android::DEAD_OBJECT;
     }
-    mStartTimeNs = ::android::uptimeNanos();
-    mFramesSinceStart = 0;
-    mSkipNextTransfer = false;
     return ::android::OK;
 }
 
@@ -194,7 +188,8 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
     *actualFrameCount = 0;
     mDeliveredCaptureStamp = {};
     const bool realCapture = requiresRealCapture();
-    if (realCapture && captureCancelled()) return ::android::DEAD_OBJECT;
+    if (ioCancelled()) return ::android::DEAD_OBJECT;
+    if (!frameCount) return ::android::OK;
     if (mAlsaDeviceId != kStubDeviceId && mAlsaDeviceProxies.empty()) RETURN_STATUS_IF_ERROR(startLocked());
     if (isStubStreamOnWorker()) {
         if (realCapture) return ::android::INVALID_OPERATION; // Never feed simulated capture to preprocessing.
@@ -225,7 +220,7 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
         if (!mIsInput) afterPcmWrite(rc == 0);
         if (rc != 0) { onPcmDiscontinuity(); return ::android::INVALID_OPERATION; }
         if (mIsInput) {
-            afterPcmRead(0, frameCount); afterCaptureDelivered(frameCount);
+            afterPcmRead(0, frameCount);
             if (realCapture) {
                 const auto processed = mEffectEndpoint->processCapture(buffer, frameCount, mDeliveredCaptureStamp);
                 if (processed != ::pbem00::audio::hooks::Status::Ok)
@@ -237,45 +232,42 @@ bool StreamPrimary::requiresRealCapture() const noexcept {
         *latencyMs = proxy_get_latency(proxy) + (mA2dp ? bt.remoteDelayMs() : 0);
         return ::android::OK;
     }
-    // Preserve the existing primary/USB-emulator behavior outside Bluetooth.
-    if (realCapture) mSkipNextTransfer = false;
-    if (!mSkipNextTransfer) {
-        const auto transferred = StreamAlsaMonoPipe::transfer(buffer, frameCount, actualFrameCount, latencyMs);
-        if (transferred != ::android::OK) {
-            if (realCapture) { *actualFrameCount = 0; mEffectEndpoint->captureDropped(); }
-            // Only the bounded real-capture gather's shortage is retryable.
-            return realCapture && transferred == ::android::NOT_ENOUGH_DATA ?
-                    ::android::WOULD_BLOCK : transferred;
-        }
-    } else {
-        *actualFrameCount = frameCount;
-        onPcmDiscontinuity();
-        if (mIsInput) memset(buffer, 0, frameCount * mFrameSizeBytes);
-        mSkipNextTransfer = false;
+    if (!mIsInput) {
+        return StreamAlsaPcm::transfer(buffer, frameCount, actualFrameCount, latencyMs);
     }
-    if (realCapture) {
-        const auto processed = *actualFrameCount == frameCount ?
-                mEffectEndpoint->processCapture(buffer, *actualFrameCount, mDeliveredCaptureStamp) :
-                ::pbem00::audio::hooks::Status::Invalid;
-        if (processed != ::pbem00::audio::hooks::Status::Ok) {
-            *actualFrameCount = 0;
-            mEffectEndpoint->captureDropped();
-            return processed == ::pbem00::audio::hooks::Status::ReferenceWarmup ?
-                    ::android::WOULD_BLOCK : ::android::INVALID_OPERATION;
+
+    // AudioFlinger may immediately put a zero-frame stream back in standby. Only
+    // explicit reference warmup can consume one more fresh, independently timed
+    // capture block here. A shortage, XRUN or native error never takes this path.
+    using Status = ::pbem00::audio::hooks::Status;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        mDeliveredCaptureStamp = {};
+        size_t captured = 0;
+        const auto status = StreamAlsaPcm::transfer(buffer, frameCount, &captured, latencyMs);
+        if (ioCancelled()) return ::android::DEAD_OBJECT;
+        const bool preprocess = realCapture || requiresRealCapture();
+        if (status == ::android::NOT_ENOUGH_DATA) {
+            if (preprocess || !captured) return ::android::WOULD_BLOCK;
+            *actualFrameCount = captured;  // Real pre-XRUN prefix only.
+            return ::android::OK;
         }
-        // The real gather already follows the PCM producer. Do not synthesize
-        // a catch-up/silence period or apply the emulator's extra pacing.
+        if (status != ::android::OK) return status;
+        if (preprocess) {
+            const auto processed = captured == frameCount ?
+                    mEffectEndpoint->processCapture(buffer, captured, mDeliveredCaptureStamp) :
+                    Status::Invalid;
+            if (processed != Status::Ok || ioCancelled()) {
+                mEffectEndpoint->captureDropped();
+                if (processed != Status::Ok && processed != Status::ReferenceWarmup)
+                    return ::android::INVALID_OPERATION;
+                if (ioCancelled()) return ::android::DEAD_OBJECT;
+                continue;
+            }
+        }
+        *actualFrameCount = captured;
         return ::android::OK;
     }
-    if (!mIsAsynchronous) {
-        const long duration = *actualFrameCount * MICROS_PER_SECOND / mSampleRate;
-        const auto elapsed = (::android::uptimeNanos() - mStartTimeNs) / NANOS_PER_MICROSECOND;
-        mFramesSinceStart += *actualFrameCount;
-        const long offset = mFramesSinceStart * MICROS_PER_SECOND / mSampleRate - elapsed;
-        if (offset > 0) usleep(std::min(offset, duration));
-        else mSkipNextTransfer = true;
-    }
-    return ::android::OK;
+    return ::android::WOULD_BLOCK;
 }
 
 ::android::status_t StreamPrimary::refinePosition(StreamDescriptor::Position* position) {
@@ -310,7 +302,7 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
     const bool routeChanged = mAlsaDeviceId != deviceId ||
             bool(mDevice) != !devices.empty() || (mDevice && !devices.empty() && *mDevice != devices[0]);
     if (routeChanged && mDevice) {
-        // Retain old generation through final post-join stop; zeroing it first would
+        // Retain old generation through final serialized stop; zeroing it first would
         // discard the only authoritative idle proof for the retiring exact route.
         if (closeAlsa() != ::android::OK) return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
@@ -333,7 +325,7 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
         mReferenceRouteGeneration.store(mEffectEndpoint->metadata().routeGeneration,
                                          std::memory_order_release);
     }
-    return StreamAlsaMonoPipe::setConnectedDevices(devices);
+    return StreamAlsaPcm::setConnectedDevices(devices);
 }
 
 ::pbem00::audio::hooks::PcmStamp StreamPrimary::pcmStamp(size_t idx, size_t frames,
@@ -382,10 +374,11 @@ void StreamPrimary::afterPlaybackStopped(uint64_t generation, bool success) noex
     if (mEffectEndpoint) mEffectEndpoint->playbackStopped(generation, success);
 }
 void StreamPrimary::beforePcmWrite(size_t idx, const void* data, size_t frames) noexcept {
-    beforePlaybackEnqueue(); // Direct PCM paths have no earlier MonoPipe boundary.
+    beforePlaybackEnqueue();
     mReferenceStaged = false;
     if (!mEffectEndpoint) return;
     const auto stamp = pcmStamp(idx, frames, false);
+    if (!stamp.routeGeneration) return;
     mReferenceStaged = mEffectEndpoint->stageRender(data, frames, stamp) ==
                        ::pbem00::audio::hooks::Status::Ok;
 }
@@ -396,15 +389,10 @@ void StreamPrimary::afterPcmWrite(bool success) noexcept {
     mReferenceStaged = false;
 }
 void StreamPrimary::afterPcmRead(size_t idx, size_t frames) noexcept {
-    mCaptureTimeline.produced(frames, pcmStamp(idx, frames, true));
-}
-void StreamPrimary::afterCaptureDelivered(size_t frames) noexcept {
     if (!mEffectEndpoint) return;
-    ::pbem00::audio::hooks::PcmStamp stamp;
-    mDeliveredCaptureStamp = {};
-    if (mCaptureTimeline.consumed(frames, &stamp) == ::pbem00::audio::hooks::Status::Ok) {
-        mDeliveredCaptureStamp = stamp;
-        mEffectEndpoint->captureStamp(stamp);
+    mDeliveredCaptureStamp = pcmStamp(idx, frames, true);
+    if (mDeliveredCaptureStamp.routeGeneration) {
+        mEffectEndpoint->captureStamp(mDeliveredCaptureStamp);
     } else {
         // Real samples may be valid for independent NS even when timestamp
         // metadata was unavailable. Preserve route identity, never invent clock/time.
