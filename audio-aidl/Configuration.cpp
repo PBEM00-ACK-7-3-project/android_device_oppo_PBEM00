@@ -31,7 +31,6 @@ using aidl::android::media::audio::common::AudioDeviceDescription;
 using aidl::android::media::audio::common::AudioDeviceType;
 using aidl::android::media::audio::common::AudioFormatDescription;
 using aidl::android::media::audio::common::AudioFormatType;
-using aidl::android::media::audio::common::AudioGainConfig;
 using aidl::android::media::audio::common::AudioIoFlags;
 using aidl::android::media::audio::common::AudioOutputFlags;
 using aidl::android::media::audio::common::AudioPort;
@@ -113,7 +112,7 @@ static AudioPortConfig createDynamicPortConfig(int32_t id, int32_t portId, int32
     config.format = AudioFormatDescription{};
     config.channelMask = AudioChannelLayout{};
     config.sampleRate = Int{.value = 0};
-    config.gain = AudioGainConfig();
+    // These ports do not advertise hardware gains; leave the optional gain unset.
     config.flags = isInput ? AudioIoFlags::make<AudioIoFlags::Tag::input>(flags)
                            : AudioIoFlags::make<AudioIoFlags::Tag::output>(flags);
     config.ext = ext;
@@ -158,7 +157,7 @@ std::vector<AudioProfile> getStandard16And24BitPcmAudioProfiles() {
 //
 // Device ports:
 //  * "Speaker", OUT_SPEAKER, default
-//    - no profiles specified
+//    - PCM 16-bit; MONO, STEREO; 8000, 11025, 16000, 32000, 44100, 48000
 //  * "Built-In Mic", IN_MICROPHONE, default
 //    - no profiles specified
 //  * "Telephony Tx", OUT_TELEPHONY_TX
@@ -188,7 +187,7 @@ std::vector<AudioProfile> getStandard16And24BitPcmAudioProfiles() {
 //  "FM Tuner" -> "fm_tuner"
 //
 // Initial port configs:
-//  * "Speaker" device port: dynamic configuration
+//  * "Speaker" device port: PCM 16-bit, stereo, 48000 Hz
 //  * "Built-In Mic" device port: dynamic configuration
 //  * "Telephony Tx" device port: dynamic configuration
 //  * "Telephony Rx" device port: dynamic configuration
@@ -208,10 +207,11 @@ std::unique_ptr<Configuration> getPrimaryConfiguration() {
                 createPort(c.nextPortId++, "Speaker", 0, false,
                            createDeviceExt(AudioDeviceType::OUT_SPEAKER,
                                            1 << AudioPortDeviceExt::FLAG_INDEX_DEFAULT_DEVICE));
+        speakerOutDevice.profiles = standardPcmAudioProfiles;
         c.ports.push_back(speakerOutDevice);
-        c.initialConfigs.push_back(
-                createDynamicPortConfig(speakerOutDevice.id, speakerOutDevice.id, 0, false,
-                                        createDeviceExt(AudioDeviceType::OUT_SPEAKER, 0)));
+        c.initialConfigs.push_back(createPortConfig(speakerOutDevice.id, speakerOutDevice.id,
+                PcmType::INT_16_BIT, AudioChannelLayout::LAYOUT_STEREO, 48000, 0, false,
+                createDeviceExt(AudioDeviceType::OUT_SPEAKER, 0)));
 
         // Internal LPI_RX0 has a stereo 48 kHz/S16 backend even though EAR is
         // a mono transducer. Do not advertise an unimplemented mono/downmix path.
