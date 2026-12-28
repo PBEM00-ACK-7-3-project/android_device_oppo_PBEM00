@@ -10,3 +10,4 @@
 /dev/rfkill    u:object_r:vendor_rfkill_device:s0
 
 /(vendor|system/vendor)/bin/hw/android\.hardware\.lights-service\.sysfs    u:object_r:hal_light_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.schedutil    u:object_r:hal_power_default_exec:s0
