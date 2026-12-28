@@ -13,6 +13,8 @@
     </device>
     <device name="headphone" pcm="0" dir="out" rates="8000 11025 16000 32000 44100 48000" channels="1 2">
         <ctrl name="Headphone Jack Switch" value="1" off="0" />
+        <ctrl name="AK4376 HPL Mixer LDACL" value="1" off="0" />
+        <ctrl name="AK4376 HPR Mixer RDACR" value="1" off="0" />
         <ctrl name="SEC_MI2S_RX Audio Mixer MultiMedia1" value="1" off="0" />
     </device>
     <!-- LPI_RX0/AFE137 -> Digital RX1 -> both RDACs -> Analog EAR PA.
