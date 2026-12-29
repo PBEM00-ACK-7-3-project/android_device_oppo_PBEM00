@@ -15,6 +15,7 @@
 | 音频播放、采集、效果和厂商参数 | [AIDL 服务](audio-aidl/) · [音频策略与混音](audio/) · [参数适配](audio-hal-adapter/) |
 | 蓝牙和无线网络 | [内核 HCI 服务](bluetooth-hci-kernel/) · [WLAN 配置](wifi/) |
 | 指纹与背光 | [指纹服务](fingerprint/) · [接口](interfaces/) · [背光服务](lights/) |
+| 振动 | [evdev 力反馈服务](vibrator/) · [驱动加载列表](kernel/modules.load.vendor) |
 | 早期启动、挂载和设备权限 | [init 脚本](init/) · [fstab](init/fstab.qcom) · [设备节点规则](init/ueventd.qcom.rc) |
 | 电源管理与内核模块 | [IPower V7](power/) · [启动后入口](init/init.qcom.post_boot.sh) · [两阶段模块装配](kernel/stage-modules.py) |
 | USB 与 OTG | [TCPM 端口 HAL](usb/port/) · [ConfigFS Gadget HAL](usb/gadget/) · [板级初始化](init/init.pbem00.usb.rc) |
@@ -23,6 +24,20 @@
 | 资源覆盖与 OTA | [资源叠加](overlays/) · [releasetools](releasetools/) |
 
 当前分支的接口声明分别是 [Audio Core V4](audio-aidl/audio_core_default.xml)、[Audio Effect V4](audio-aidl/audio_effect_factory.xml)、[Bluetooth Audio V6](audio-aidl/bluetooth_audio.xml) 和 [Light V3](lights/lights-default.xml)。迁移旧版实现时，请同时检查 [`audio-aidl/Android.bp`](audio-aidl/Android.bp) 的 NDK 依赖与对应服务的 VINTF 声明。版本一致只是构建和注册的前提，不能代替播放、录音或蓝牙通话测试。
+
+音频服务通过标准 Soong 依赖链接 `libtinyalsav2` 的 vendor 变体，库安装到 `/vendor/lib64/libtinyalsav2.so`。配套[项目清单](https://github.com/PBEM00-ACK-7-3-project/manifest)在 `external/tinyalsa_new` 检出包含 mixer 初始化修复的完整源码，不使用私有运行库目录或重链接脚本。
+
+## 振动
+
+产品选择 `android.hardware.vibrator-service.evdev`，声明 `android.hardware.vibrator.IVibrator/default` V4。服务通过 Linux evdev 力反馈接口访问 PM660 触觉设备；内核须启用 `qcom_pmi8998_haptics` 模块并包含配套板级设备树配置。原厂振动服务不再安装。
+
+在完整的 LineageOS 24 / Android 17 源码树中选择本产品后，可通过标准构建入口编译：
+
+```sh
+m android.hardware.vibrator-service.evdev
+```
+
+模块将可执行文件安装到 `/vendor/bin/hw`，并随模块安装 init 和 VINTF 配置。播放由单个事件驱动线程管理，空闲时阻塞等待，不进行设备轮询；后端断开后在后续请求中重新发现设备。
 
 ## 传感器
 
