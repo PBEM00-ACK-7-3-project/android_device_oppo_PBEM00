@@ -17,10 +17,17 @@
 | 指纹与背光 | [指纹服务](fingerprint/) · [接口](interfaces/) · [背光服务](lights/) |
 | 早期启动、挂载和设备权限 | [init 脚本](init/) · [fstab](init/fstab.qcom) · [设备节点规则](init/ueventd.qcom.rc) |
 | 电源管理与内核模块 | [IPower V7](power/) · [启动后入口](init/init.qcom.post_boot.sh) · [两阶段模块装配](kernel/stage-modules.py) |
+| 传感器 | [Sensors AIDL V3 与 Registry 源码](https://github.com/PBEM00-ACK-7-3-project/proprietary_vendor_oppo_PBEM00/tree/lineage-24.0/opensource/sensors-ssc) · [产品选型](device.mk) · [SELinux 访问规则](sepolicy/vendor/hal_sensors_pbem00.te) |
 | 接口声明与访问控制 | [VINTF](manifest.xml) · [兼容性矩阵](compatibility_matrix.xml) · [SELinux](sepolicy/vendor/) |
 | 资源覆盖与 OTA | [资源叠加](overlays/) · [releasetools](releasetools/) |
 
 当前分支的接口声明分别是 [Audio Core V4](audio-aidl/audio_core_default.xml)、[Audio Effect V4](audio-aidl/audio_effect_factory.xml)、[Bluetooth Audio V6](audio-aidl/bluetooth_audio.xml) 和 [Light V3](lights/lights-default.xml)。迁移旧版实现时，请同时检查 [`audio-aidl/Android.bp`](audio-aidl/Android.bp) 的 NDK 依赖与对应服务的 VINTF 声明。版本一致只是构建和注册的前提，不能代替播放、录音或蓝牙通话测试。
+
+## 传感器
+
+产品选择 `android.hardware.sensors-service.ssc` 和 `sns-registry`。前者提供 `android.hardware.sensors.ISensors/default` V3，通过 QRTR 访问 SSC；后者由 init 独立管理，通过 FastRPC 提供只读 Registry。服务的 rc 与 VINTF 片段随 Vendor 源码模块安装，旧 MultiHAL、HIDL Sensors 声明和 `sensors.qti` 启动入口不再安装。
+
+对外枚举 13 项传感器。累计计步只使用 LSM6DSM 硬件计数器，不声明单步检测功能；地磁旋转向量原样传递 DSP 输出。SensorLab 是使用 Android `SensorManager` 的可选客户端，不随产品默认安装，也不参与 HAL 或 Registry 的生命周期。
 
 ## 检查配套仓库
 
