@@ -343,8 +343,7 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
     unsigned available = 0;
     timespec ts{};
     const auto begin = ::android::uptimeNanos();
-    // This proxy is created by libalsautilsv2 and this query is linked to
-    // libtinyalsav2, using external/tinyalsa_new headers. Never old tinyalsa.
+    // The proxy and timestamp query share the modern libtinyalsa implementation.
     const int result = pcm_get_htimestamp(proxy->pcm, &available, &ts);
     const uint64_t elapsed = ::android::uptimeNanos() - begin;
     const uint32_t kernelFrames = proxy->alsa_config.period_size * proxy->alsa_config.period_count;
