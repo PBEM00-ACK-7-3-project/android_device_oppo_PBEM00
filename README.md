@@ -17,6 +17,7 @@
 | 指纹与背光 | [指纹服务](fingerprint/) · [接口](interfaces/) · [背光服务](lights/) |
 | 早期启动、挂载和设备权限 | [init 脚本](init/) · [fstab](init/fstab.qcom) · [设备节点规则](init/ueventd.qcom.rc) |
 | 电源管理与内核模块 | [IPower V7](power/) · [启动后入口](init/init.qcom.post_boot.sh) · [两阶段模块装配](kernel/stage-modules.py) |
+| USB 与 OTG | [TCPM 端口 HAL](usb/port/) · [ConfigFS Gadget HAL](usb/gadget/) · [板级初始化](init/init.pbem00.usb.rc) |
 | 传感器 | [Sensors AIDL V3 与 Registry 源码](https://github.com/PBEM00-ACK-7-3-project/proprietary_vendor_oppo_PBEM00/tree/lineage-24.0/opensource/sensors-ssc) · [产品选型](device.mk) · [SELinux 访问规则](sepolicy/vendor/hal_sensors_pbem00.te) |
 | 接口声明与访问控制 | [VINTF](manifest.xml) · [兼容性矩阵](compatibility_matrix.xml) · [SELinux](sepolicy/vendor/) |
 | 资源覆盖与 OTA | [资源叠加](overlays/) · [releasetools](releasetools/) |
@@ -28,6 +29,23 @@
 产品选择 `android.hardware.sensors-service.ssc` 和 `sns-registry`。前者提供 `android.hardware.sensors.ISensors/default` V3，通过 QRTR 访问 SSC；后者由 init 独立管理，通过 FastRPC 提供只读 Registry。服务的 rc 与 VINTF 片段随 Vendor 源码模块安装，旧 MultiHAL、HIDL Sensors 声明和 `sensors.qti` 启动入口不再安装。
 
 对外枚举 13 项传感器。累计计步只使用 LSM6DSM 硬件计数器，不声明单步检测功能；地磁旋转向量原样传递 DSP 输出。SensorLab 是使用 Android `SensorManager` 的可选客户端，不随产品默认安装，也不参与 HAL 或 Registry 的生命周期。
+
+## USB 与 OTG
+
+USB HAL 对齐 Android 17 的冻结接口：端口使用 `android.hardware.usb-V4-ndk`，Gadget 使用 `android.hardware.usb.gadget-V2-ndk`，VINTF 分别声明 4 和 2。对应冻结 hash 为 `ca79731ecd4883f25ba6006939b4736d31a163fd` 和 `e477897d6c4005509cadabfab42cc46cc43dab84`；接口来自平台的 `hardware/interfaces/usb/aidl/` 与 `hardware/interfaces/usb/gadget/aidl/`，不在设备仓复制另一份定义。
+
+- `android.hardware.usb-service.tcpm` 读取 Linux Type-C 状态，通过标准 Type-C 属性请求角色切换；TCPM 和内核负责协商与 VBUS，不直接写 PMIC 或强制 `usb_role`。端口变化由内核事件通知，不做空闲轮询。
+- `android.hardware.usb.gadget-service.configfs` 独占 Gadget 组合，支持 NONE、ADB、MTP、PTP、MIDI、RNDIS 和 NCM，以及单一用途加 ADB。MTP/PTP 使用 FunctionFS；只有所需实例的描述符和端点全部就绪才绑定 UDC。事件监视不轮询传输数据。Gadget V2 的 `CTRL` 没有板级后端，明确返回不支持。
+- [`init.pbem00.usb.rc`](init/init.pbem00.usb.rc) 创建函数与挂载点；旧高通 USB 属性脚本不再安装或导入。离线充电不持久改写用户用途。网络共享使用 Android 软件/BPF 路径，不安装旧 IPA/IPACM/QTI 装配。
+- [`fstab.qcom`](init/fstab.qcom) 按 `a600000.ssusb` 控制器子树匹配 OTG 存储，避免依赖易变的 xHCI 实例编号。内核须包含配套 PM660 同方向 CC 更新修复及 RNDIS ConfigFS 支持。
+
+在完整的 LineageOS 24 / Android 17 源码树中选择本产品后，可单独构建两个服务：
+
+```sh
+m android.hardware.usb-service.tcpm android.hardware.usb.gadget-service.configfs
+```
+
+模块的 rc、VINTF 和 SELinux 文件标签须随服务名一致更新。接口代际对齐不代表板上支持所有可选功能；未具备后端的端口复位、污染检测和功率限制等请求返回不支持。验收应分别检查电脑端用途切换、OTG 外设枚举和持续供电，不能以进程存在代替。
 
 ## 检查配套仓库
 
@@ -50,7 +68,7 @@ done
 
 本分支的分区大小和 fstab 对应 **128 GB、已有独立 ext4 metadata 分区** 的 PBEM00。fstab 不会自动创建分区，不能套用到其他 GPT。`init.qcom.post_boot.sh` 仅通知 `vendor.post_boot.parsed=1`；不再写旧版 ZRAM、CPU 最低频率或总线参数。`IPower/default` 使用 V7，未实现的 boost、模式和提示会话不对外宣称支持。
 
-按[内核构建说明](https://github.com/PBEM00-ACK-7-3-project/android-linux-7.3-kernel-sdm670/blob/051beb77de5308e0aa175c918ebee1c318004582/README.md) 构建 `Image.gz`、DTB、DTBO 和模块。以下命令在本仓根目录执行，`KERNEL` 指向内核构建树，`OUT` 指向仓外的新目录。需要 Python 3、kmod 和 OpenSSL。
+按[内核构建说明](https://github.com/PBEM00-ACK-7-3-project/android-linux-7.3-kernel-sdm670/blob/android18-7.3-lts/README.md) 构建 `Image.gz`、DTB、DTBO 和模块。以下命令在本仓根目录执行，`KERNEL` 指向内核构建树，`OUT` 指向仓外的新目录。需要 Python 3、kmod 和 OpenSSL。
 
 ```sh
 make -C "$KERNEL" ARCH=arm64 LLVM=1 modules_install \
