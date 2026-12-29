@@ -25,7 +25,7 @@
 
 当前分支的接口声明分别是 [Audio Core V4](audio-aidl/audio_core_default.xml)、[Audio Effect V4](audio-aidl/audio_effect_factory.xml)、[Bluetooth Audio V6](audio-aidl/bluetooth_audio.xml) 和 [Light V3](lights/lights-default.xml)。迁移旧版实现时，请同时检查 [`audio-aidl/Android.bp`](audio-aidl/Android.bp) 的 NDK 依赖与对应服务的 VINTF 声明。版本一致只是构建和注册的前提，不能代替播放、录音或蓝牙通话测试。
 
-音频服务通过标准 Soong 依赖链接 `libtinyalsav2` 的 vendor 变体，库安装到 `/vendor/lib64/libtinyalsav2.so`。配套[项目清单](https://github.com/PBEM00-ACK-7-3-project/manifest)在 `external/tinyalsa_new` 检出包含 mixer 初始化修复的完整源码，不使用私有运行库目录或重链接脚本。
+音频服务通过标准 Soong 依赖链接 `libalsautils` 与 `libtinyalsa` 的 vendor 变体，TinyALSA 库安装到 `/vendor/lib64/libtinyalsa.so`。配套[项目清单](https://github.com/PBEM00-ACK-7-3-project/manifest)在 `external/tinyalsa` 检出包含 mixer 初始化修复的新版完整源码，直接替换旧实现，不提供旧 ABI 兼容层。相关源码模块须使用新版头文件重新构建；不使用私有运行库目录或重链接脚本。
 
 ## 振动
 
