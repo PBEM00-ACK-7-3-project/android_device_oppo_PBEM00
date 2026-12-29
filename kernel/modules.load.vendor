@@ -13,6 +13,7 @@ gpu_sched
 i2c_qcom_geni
 qcom_vadc_common
 pm8941_pwrkey
+qcom_pmi8998_haptics
 rmi_core
 qcom_apcs_ipc_mailbox
 pinctrl_lpass_lpi

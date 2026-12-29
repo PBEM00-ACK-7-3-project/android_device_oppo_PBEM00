@@ -379,9 +379,9 @@ PRODUCT_PACKAGES += \
     android.hardware.usb.gadget-service.configfs \
     init.pbem00.usb.rc
 
-# Vibrator
+# Android 17 AIDL V4 vibrator over the PM660 force-feedback input device.
 PRODUCT_PACKAGES += \
-    vendor.qti.hardware.vibrator.service
+    android.hardware.vibrator-service.evdev
 
 # Wi-Fi
 PRODUCT_PACKAGES += \

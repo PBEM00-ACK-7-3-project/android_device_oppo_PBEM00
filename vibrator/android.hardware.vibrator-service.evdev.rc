@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+service vendor.vibrator-evdev /vendor/bin/hw/android.hardware.vibrator-service.evdev
+    class hal
+    user system
+    group system input
+    interface aidl android.hardware.vibrator.IVibrator/default
