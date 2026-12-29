@@ -373,10 +373,10 @@ firmware_directories /vendor/firmware_mnt/image/
 # NPU device
 /dev/msm_npu             0644   system     system
 
-# USB role switch
-/sys/class/dual_role_usb/*	data_role	0660	system	system
-/sys/class/dual_role_usb/*	power_role	0660	system	system
-/sys/class/dual_role_usb/*	mode		0660	system	system
+# TCPM owns role negotiation; the port HAL only requests Type-C role swaps.
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/0-00/c440000.qcom,spmi:qcom,pm660@0:typec@1300/typec/port* data_role 0660 system system
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/0-00/c440000.qcom,spmi:qcom,pm660@0:typec@1300/typec/port* power_role 0660 system system
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/0-00/c440000.qcom,spmi:qcom,pm660@0:typec@1300/typec/port* port_type 0660 system system
 
 # Memory Offline
 /sys/devices/system/memory/memory* state    0660 system system

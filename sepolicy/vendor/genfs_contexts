@@ -2,3 +2,7 @@
 # Only the two immutable MTP board selectors are needed by the Registry.
 genfscon sysfs /firmware/devicetree/base/compatible u:object_r:sysfs_socinfo:s0
 genfscon sysfs /firmware/devicetree/base/qcom,board-id u:object_r:sysfs_socinfo:s0
+
+# Mainline Type-C/TCPM and DWC3 UDC nodes, not downstream dual_role_usb.
+genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/0-00/c440000.qcom,spmi:qcom,pm660@0:typec@1300/typec u:object_r:vendor_sysfs_usb_typec:s0
+genfscon sysfs /devices/platform/soc/a600000.ssusb/udc u:object_r:vendor_sysfs_usb_udc:s0

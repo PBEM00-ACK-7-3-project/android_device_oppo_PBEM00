@@ -120,13 +120,6 @@ on boot
     chown system system /persist/speccfg/submask
     chown system system /persist/speccfg/partition
 
-    # USB controller configuration
-    setprop vendor.usb.rndis.func.name "gsi"
-    setprop vendor.usb.rmnet.func.name "gsi"
-    setprop vendor.usb.rmnet.inst.name "rmnet"
-    setprop vendor.usb.dpl.inst.name "dpl"
-    setprop vendor.usb.qdss.inst.name "qdss"
-    setprop sys.usb.configfs 1
 
 # start camera server as daemon
 # service qcamerasvr /system/bin/mm-qcamera-daemon
@@ -164,8 +157,6 @@ on boot
     chown system system /sys/class/leds/green/blink
     chown system system /sys/class/leds/blue/blink
 
-on charger
-    setprop sys.usb.configfs 1
 
 service spdaemon /vendor/bin/spdaemon
     class core
@@ -245,6 +236,3 @@ on property:init.svc.vendor.hwcomposer-2-3=running
 
 on property:init.svc.vendor.hwcomposer-2-3=restarting
     stop ppd
-
-on charger
-    setprop sys.usb.configfs 1

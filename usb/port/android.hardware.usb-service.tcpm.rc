@@ -1,0 +1,5 @@
+service vendor.usb-port-tcpm /vendor/bin/hw/android.hardware.usb-service.tcpm
+    class hal
+    user system
+    group system
+    interface aidl android.hardware.usb.IUsb/default

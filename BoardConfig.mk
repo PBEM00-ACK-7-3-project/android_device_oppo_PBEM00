@@ -62,7 +62,7 @@ TARGET_KERNEL_ARCH := arm64
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_BOOTIMG_HEADER_VERSION := 1
 BOARD_KERNEL_PAGESIZE := 4096
-BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.console=0 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a600000.dwc3 loop.max_part=7 androidboot.selinux=permissive skip_initramfs clk_ignore_unused arm-smmu.disable_bypass=0 firmware_class.path=/vendor/firmware
+BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.console=0 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a600000.ssusb loop.max_part=7 androidboot.selinux=permissive skip_initramfs clk_ignore_unused arm-smmu.disable_bypass=0 firmware_class.path=/vendor/firmware
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
 # The prebuilt kernel payload concatenates the compressed image and device tree.

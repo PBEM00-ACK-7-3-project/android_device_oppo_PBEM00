@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_sysfs_usb_typec, fs_type, sysfs_type;
+type vendor_sysfs_usb_udc, fs_type, sysfs_type;
+
+# TCPM arbitrates swaps; do not grant raw PMIC or usb_role writes.
+r_dir_file(hal_usb_default, vendor_sysfs_usb_typec)
+allow hal_usb_default vendor_sysfs_usb_typec:file rw_file_perms;
+allow hal_usb_default self:netlink_kobject_uevent_socket { create bind read setopt getopt getattr };
+
+# The gadget service only composes pre-created functions and monitors FFS.
+r_dir_file(hal_usb_gadget_default, vendor_sysfs_usb_udc)
+allow hal_usb_gadget_default configfs:dir rw_dir_perms;
+allow hal_usb_gadget_default configfs:file rw_file_perms;
+allow hal_usb_gadget_default configfs:lnk_file { create read getattr unlink };
+r_dir_file(hal_usb_gadget_default, functionfs)

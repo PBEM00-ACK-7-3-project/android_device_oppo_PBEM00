@@ -1,0 +1,7 @@
+# ConfigFS tree and FunctionFS mounts are provided by board init before class hal.
+# Do not add sys.usb.config property handlers or adbd control here.
+service vendor.usb-gadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service.configfs
+    class hal
+    user system
+    group system mtp
+    interface aidl android.hardware.usb.gadget.IUsbGadget/default
