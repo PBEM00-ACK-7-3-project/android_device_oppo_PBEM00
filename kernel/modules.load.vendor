@@ -68,6 +68,7 @@ qcom_pdr_msg
 qcom_q6v5
 pdr_interface
 qcom_q6v5_pas
+fastrpc
 slim_qcom_ngd_ctrl
 apr
 q6core

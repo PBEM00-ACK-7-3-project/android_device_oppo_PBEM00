@@ -933,9 +933,7 @@ vendor/lib64/libsnsapi.so:vendor/lib64/libsnsapi-v29.so
 
 # Sensors - from Reno - RKQ1.201217.002
 vendor/bin/hw/vendor.qti.hardware.sensorscalibrate@1.0-service|475fab7f88c20b9cf3f470e337ed5fc576815774
-vendor/bin/sensors.qti|7066bd868a593270f229e558ed9a15427c3eeef9
 vendor/etc/init/vendor.qti.hardware.sensorscalibrate@1.0-service.rc|449c88778d880c0d47cc4d651fc60c4c424c1a3f
-vendor/etc/init/vendor.sensors.qti.rc|f34fc966af816b50f10ae7520b33863961a14478
 vendor/lib/libsnsapi.so|740e67e88b7da7bead45b5b3e8fc57c1202db3f9
 vendor/lib64/hw/vendor.qti.hardware.sensorscalibrate@1.0-impl.so|825dbe63811528ef0886db6d9ba569f669fc62d3
 vendor/lib64/libsensorcal.so|aac3e776aa509bdaa25cdc020e05c53f40fd386e

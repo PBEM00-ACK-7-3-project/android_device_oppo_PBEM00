@@ -11,3 +11,6 @@
 
 /(vendor|system/vendor)/bin/hw/android\.hardware\.lights-service\.sysfs    u:object_r:hal_light_default_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.schedutil    u:object_r:hal_power_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.sensors-service\.ssc    u:object_r:hal_sensors_default_exec:s0
+/(vendor|system/vendor)/bin/sns-registry    u:object_r:sensors_exec:s0
+/dev/fastrpc-adsp-secure    u:object_r:xdsp_device:s0

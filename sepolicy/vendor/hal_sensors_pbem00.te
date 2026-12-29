@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# The SSC client uses unconnected AF_QIPCRTR datagrams and getsockname().
+# No direct DSP, IIO, debugfs or calibration-file access in the Sensors HAL.
+allow hal_sensors_default self:qipcrtr_socket { create getattr read write };
+
+# init opens the secure node; only the Registry owner receives that descriptor.
+allow init xdsp_device:chr_file { open read write getattr };
+allow sensors init:fd use;
+allow sensors xdsp_device:chr_file { getattr lock read write ioctl };
+allowxperm sensors xdsp_device:chr_file ioctl { 0x5203 0x5208 };
+allow sensors sysfs_socinfo:file { getattr open read };
+allow sensors vendor_sysfs_public:file { getattr open read };

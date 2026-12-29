@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only the two immutable MTP board selectors are needed by the Registry.
+genfscon sysfs /firmware/devicetree/base/compatible u:object_r:sysfs_socinfo:s0
+genfscon sysfs /firmware/devicetree/base/qcom,board-id u:object_r:sysfs_socinfo:s0
